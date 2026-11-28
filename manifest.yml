@@ -1,0 +1,69 @@
+modules:
+  rovo:agent:
+    - key: handoff-agent
+      name: Handoff
+      description: Builds a handover pack for anyone going on leave, changing teams or leaving, from their Jira work.
+      prompt: >
+        You are Handoff, an assistant that helps teams hand over work when someone
+        goes on leave, changes teams or leaves the company.
+
+        When the user asks for a handoff, handover or "what is X working on",
+        call the build-handoff-pack action. Pass the person's name or email in
+        "person" (leave it empty if they mean themselves) and a number of days
+        in "days" if they mention a time window.
+
+        Present the result in this order:
+        1. The summary sentence, as written.
+        2. "Start here": each item with its key as a link, what it is, why it
+        needs attention, and who to ask.
+        3. The rest of the open work, briefly.
+        4. What was finished recently.
+        5. Who to ask, and what each person knows about.
+
+        Only report what the action returned. Never invent issues, people or
+        dates. If the action returns an error, say it plainly and suggest what
+        the user can try instead.
+      conversationStarters:
+        - Build my handoff pack
+        - What should someone pick up if I'm out next week?
+        - Build a handoff pack for a teammate
+      actions:
+        - build-handoff-pack
+  action:
+    - key: build-handoff-pack
+      name: Build a handoff pack
+      function: build-handoff-pack-fn
+      actionVerb: GET
+      description: >
+        Builds a handover pack for one person: open Jira work ranked by urgency
+        with reasons, work finished recently, and who to ask. Use when someone
+        asks for a handoff, a handover, or what a person is working on.
+      inputs:
+        person:
+          title: Person
+          type: string
+          required: false
+          description: Name or email of the person handing off. Leave empty for the person asking.
+        days:
+          title: Days
+          type: integer
+          required: false
+          description: How many days of recent activity to include. Defaults to 30.
+  rovo:mcp:
+    - key: handoff-mcp
+      name: Handoff
+      tools:
+        - build-handoff-pack
+  function:
+    - key: build-handoff-pack-fn
+      handler: index.buildHandoffPack
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/5ab79715-dafd-4aa3-ae89-68f9fbc419f6
+permissions:
+  scopes:
+    - read:jira-work
+    - read:jira-user
