@@ -1,0 +1,921 @@
+{
+ "issues": [
+  {
+   "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+   "id": "10002",
+   "self": "https://example.atlassian.net/rest/api/3/issue/10002",
+   "key": "WR-3",
+   "fields": {
+    "statuscategorychangedate": "2026-11-27T21:46:21.538-0800",
+    "summary": "Migrate blog posts to the new CMS",
+    "created": "2026-11-27T21:46:21.037-0800",
+    "resolutiondate": null,
+    "duedate": "2026-12-02",
+    "comment": {
+     "comments": [],
+     "self": "https://example.atlassian.net/rest/api/3/issue/10002/comment",
+     "maxResults": 0,
+     "total": 0,
+     "startAt": 0
+    },
+    "issuelinks": [
+     {
+      "id": "10001",
+      "self": "https://example.atlassian.net/rest/api/3/issueLink/10001",
+      "type": {
+       "id": "10000",
+       "name": "Blocks",
+       "inward": "is blocked by",
+       "outward": "blocks",
+       "self": "https://example.atlassian.net/rest/api/3/issueLinkType/10000"
+      },
+      "inwardIssue": {
+       "id": "10001",
+       "key": "WR-2",
+       "self": "https://example.atlassian.net/rest/api/3/issue/10001",
+       "fields": {
+        "summary": "Set up URL redirects from the old site",
+        "status": {
+         "self": "https://example.atlassian.net/rest/api/3/status/3",
+         "description": "This issue is being actively worked on at the moment by the assignee.",
+         "iconUrl": "https://example.atlassian.net/images/icons/statuses/inprogress.png",
+         "name": "In Progress",
+         "id": "3",
+         "statusCategory": {
+          "self": "https://example.atlassian.net/rest/api/3/statuscategory/4",
+          "id": 4,
+          "key": "indeterminate",
+          "colorName": "yellow",
+          "name": "In Progress"
+         }
+        },
+        "priority": {
+         "self": "https://example.atlassian.net/rest/api/3/priority/3",
+         "iconUrl": "https://example.atlassian.net/images/icons/priorities/medium_new.svg",
+         "name": "Medium",
+         "id": "3"
+        },
+        "issuetype": {
+         "self": "https://example.atlassian.net/rest/api/3/issuetype/10003",
+         "id": "10003",
+         "description": "",
+         "iconUrl": "https://example.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10318?size=medium",
+         "name": "Task",
+         "subtask": false,
+         "avatarId": 10318,
+         "entityId": "eab632fb-3cad-4bba-a4e6-a919d7c4a590",
+         "hierarchyLevel": 0
+        }
+       }
+      }
+     }
+    ],
+    "reporter": {
+     "self": "https://example.atlassian.net/rest/api/3/user?accountId=demo-account-1",
+     "accountId": "demo-account-1",
+     "emailAddress": "demo@example.com",
+     "avatarUrls": {},
+     "displayName": "Demo Lead",
+     "active": true,
+     "timeZone": "America/Los_Angeles",
+     "accountType": "atlassian"
+    },
+    "assignee": {
+     "self": "https://example.atlassian.net/rest/api/3/user?accountId=demo-account-1",
+     "accountId": "demo-account-1",
+     "emailAddress": "demo@example.com",
+     "avatarUrls": {},
+     "displayName": "Demo Lead",
+     "active": true,
+     "timeZone": "America/Los_Angeles",
+     "accountType": "atlassian"
+    },
+    "priority": {
+     "self": "https://example.atlassian.net/rest/api/3/priority/3",
+     "iconUrl": "https://example.atlassian.net/images/icons/priorities/medium_new.svg",
+     "name": "Medium",
+     "id": "3"
+    },
+    "updated": "2026-11-27T21:46:59.108-0800",
+    "status": {
+     "self": "https://example.atlassian.net/rest/api/3/status/10000",
+     "description": "",
+     "iconUrl": "https://example.atlassian.net/images/icons/statuses/generic.png",
+     "name": "To Do",
+     "id": "10000",
+     "statusCategory": {
+      "self": "https://example.atlassian.net/rest/api/3/statuscategory/2",
+      "id": 2,
+      "key": "new",
+      "colorName": "blue-gray",
+      "name": "To Do"
+     }
+    }
+   }
+  },
+  {
+   "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+   "id": "10001",
+   "self": "https://example.atlassian.net/rest/api/3/issue/10001",
+   "key": "WR-2",
+   "fields": {
+    "statuscategorychangedate": "2026-11-27T21:46:20.239-0800",
+    "summary": "Set up URL redirects from the old site",
+    "created": "2026-11-27T21:46:18.488-0800",
+    "resolutiondate": null,
+    "duedate": "2026-11-29",
+    "comment": {
+     "comments": [
+      {
+       "self": "https://example.atlassian.net/rest/api/3/issue/10001/comment/10002",
+       "id": "10002",
+       "author": {
+        "self": "https://example.atlassian.net/rest/api/3/user?accountId=demo-account-1",
+        "accountId": "demo-account-1",
+        "emailAddress": "demo@example.com",
+        "avatarUrls": {},
+        "displayName": "Demo Lead",
+        "active": true,
+        "timeZone": "America/Los_Angeles",
+        "accountType": "atlassian"
+       },
+       "body": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "168 of 214 mapped. The /resources/* section is the tricky part."
+           }
+          ]
+         }
+        ]
+       },
+       "updateAuthor": {
+        "self": "https://example.atlassian.net/rest/api/3/user?accountId=demo-account-1",
+        "accountId": "demo-account-1",
+        "emailAddress": "demo@example.com",
+        "avatarUrls": {},
+        "displayName": "Demo Lead",
+        "active": true,
+        "timeZone": "America/Los_Angeles",
+        "accountType": "atlassian"
+       },
+       "created": "2026-11-27T21:46:19.445-0800",
+       "updated": "2026-11-27T21:46:19.445-0800",
+       "jsdPublic": true
+      }
+     ],
+     "self": "https://example.atlassian.net/rest/api/3/issue/10001/comment",
+     "maxResults": 1,
+     "total": 1,
+     "startAt": 0
+    },
+    "issuelinks": [
+     {
+      "id": "10001",
+      "self": "https://example.atlassian.net/rest/api/3/issueLink/10001",
+      "type": {
+       "id": "10000",
+       "name": "Blocks",
+       "inward": "is blocked by",
+       "outward": "blocks",
+       "self": "https://example.atlassian.net/rest/api/3/issueLinkType/10000"
+      },
+      "outwardIssue": {
+       "id": "10002",
+       "key": "WR-3",
+       "self": "https://example.atlassian.net/rest/api/3/issue/10002",
+       "fields": {
+        "summary": "Migrate blog posts to the new CMS",
+        "status": {
+         "self": "https://example.atlassian.net/rest/api/3/status/10000",
+         "description": "",
+         "iconUrl": "https://example.atlassian.net/images/icons/statuses/generic.png",
+         "name": "To Do",
+         "id": "10000",
+         "statusCategory": {
+          "self": "https://example.atlassian.net/rest/api/3/statuscategory/2",
+          "id": 2,
+          "key": "new",
+          "colorName": "blue-gray",
+          "name": "To Do"
+         }
+        },
+        "priority": {
+         "self": "https://example.atlassian.net/rest/api/3/priority/3",
+         "iconUrl": "https://example.atlassian.net/images/icons/priorities/medium_new.svg",
+         "name": "Medium",
+         "id": "3"
+        },
+        "issuetype": {
+         "self": "https://example.atlassian.net/rest/api/3/issuetype/10003",
+         "id": "10003",
+         "description": "",
+         "iconUrl": "https://example.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10318?size=medium",
+         "name": "Task",
+         "subtask": false,
+         "avatarId": 10318,
+         "entityId": "eab632fb-3cad-4bba-a4e6-a919d7c4a590",
+         "hierarchyLevel": 0
+        }
+       }
+      }
+     }
+    ],
+    "reporter": {
+     "self": "https://example.atlassian.net/rest/api/3/user?accountId=demo-account-1",
+     "accountId": "demo-account-1",
+     "emailAddress": "demo@example.com",
+     "avatarUrls": {},
+     "displayName": "Demo Lead",
+     "active": true,
+     "timeZone": "America/Los_Angeles",
+     "accountType": "atlassian"
+    },
+    "assignee": {
+     "self": "https://example.atlassian.net/rest/api/3/user?accountId=demo-account-1",
+     "accountId": "demo-account-1",
+     "emailAddress": "demo@example.com",
+     "avatarUrls": {},
+     "displayName": "Demo Lead",
+     "active": true,
+     "timeZone": "America/Los_Angeles",
+     "accountType": "atlassian"
+    },
+    "priority": {
+     "self": "https://example.atlassian.net/rest/api/3/priority/3",
+     "iconUrl": "https://example.atlassian.net/images/icons/priorities/medium_new.svg",
+     "name": "Medium",
+     "id": "3"
+    },
+    "updated": "2026-11-27T21:46:59.084-0800",
+    "status": {
+     "self": "https://example.atlassian.net/rest/api/3/status/3",
+     "description": "This issue is being actively worked on at the moment by the assignee.",
+     "iconUrl": "https://example.atlassian.net/images/icons/statuses/inprogress.png",
+     "name": "In Progress",
+     "id": "3",
+     "statusCategory": {
+      "self": "https://example.atlassian.net/rest/api/3/statuscategory/4",
+      "id": 4,
+      "key": "indeterminate",
+      "colorName": "yellow",
+      "name": "In Progress"
+     }
+    }
+   }
+  },
+  {
+   "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+   "id": "10008",
+   "self": "https://example.atlassian.net/rest/api/3/issue/10008",
+   "key": "WR-9",
+   "fields": {
+    "statuscategorychangedate": "2026-11-27T21:46:32.991-0800",
+    "summary": "Book launch-day photographer",
+    "created": "2026-11-27T21:46:31.825-0800",
+    "resolutiondate": "2026-11-27T21:46:32.970-0800",
+    "duedate": null,
+    "comment": {
+     "comments": [],
+     "self": "https://example.atlassian.net/rest/api/3/issue/10008/comment",
+     "maxResults": 0,
+     "total": 0,
+     "startAt": 0
+    },
+    "issuelinks": [],
+    "reporter": {
+     "self": "https://example.atlassian.net/rest/api/3/user?accountId=demo-account-1",
+     "accountId": "demo-account-1",
+     "emailAddress": "demo@example.com",
+     "avatarUrls": {},
+     "displayName": "Demo Lead",
+     "active": true,
+     "timeZone": "America/Los_Angeles",
+     "accountType": "atlassian"
+    },
+    "assignee": {
+     "self": "https://example.atlassian.net/rest/api/3/user?accountId=demo-account-1",
+     "accountId": "demo-account-1",
+     "emailAddress": "demo@example.com",
+     "avatarUrls": {},
+     "displayName": "Demo Lead",
+     "active": true,
+     "timeZone": "America/Los_Angeles",
+     "accountType": "atlassian"
+    },
+    "priority": {
+     "self": "https://example.atlassian.net/rest/api/3/priority/3",
+     "iconUrl": "https://example.atlassian.net/images/icons/priorities/medium_new.svg",
+     "name": "Medium",
+     "id": "3"
+    },
+    "updated": "2026-11-27T21:46:32.991-0800",
+    "status": {
+     "self": "https://example.atlassian.net/rest/api/3/status/10001",
+     "description": "",
+     "iconUrl": "https://example.atlassian.net/images/icons/statuses/generic.png",
+     "name": "Done",
+     "id": "10001",
+     "statusCategory": {
+      "self": "https://example.atlassian.net/rest/api/3/statuscategory/3",
+      "id": 3,
+      "key": "done",
+      "colorName": "green",
+      "name": "Done"
+     }
+    }
+   }
+  },
+  {
+   "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+   "id": "10007",
+   "self": "https://example.atlassian.net/rest/api/3/issue/10007",
+   "key": "WR-8",
+   "fields": {
+    "statuscategorychangedate": "2026-11-27T21:46:31.040-0800",
+    "summary": "Get brand color palette signed off",
+    "created": "2026-11-27T21:46:29.976-0800",
+    "resolutiondate": "2026-11-27T21:46:31.013-0800",
+    "duedate": null,
+    "comment": {
+     "comments": [],
+     "self": "https://example.atlassian.net/rest/api/3/issue/10007/comment",
+     "maxResults": 0,
+     "total": 0,
+     "startAt": 0
+    },
+    "issuelinks": [],
+    "reporter": {
+     "self": "https://example.atlassian.net/rest/api/3/user?accountId=demo-account-1",
+     "accountId": "demo-account-1",
+     "emailAddress": "demo@example.com",
+     "avatarUrls": {},
+     "displayName": "Demo Lead",
+     "active": true,
+     "timeZone": "America/Los_Angeles",
+     "accountType": "atlassian"
+    },
+    "assignee": {
+     "self": "https://example.atlassian.net/rest/api/3/user?accountId=demo-account-1",
+     "accountId": "demo-account-1",
+     "emailAddress": "demo@example.com",
+     "avatarUrls": {},
+     "displayName": "Demo Lead",
+     "active": true,
+     "timeZone": "America/Los_Angeles",
+     "accountType": "atlassian"
+    },
+    "priority": {
+     "self": "https://example.atlassian.net/rest/api/3/priority/3",
+     "iconUrl": "https://example.atlassian.net/images/icons/priorities/medium_new.svg",
+     "name": "Medium",
+     "id": "3"
+    },
+    "updated": "2026-11-27T21:46:31.040-0800",
+    "status": {
+     "self": "https://example.atlassian.net/rest/api/3/status/10001",
+     "description": "",
+     "iconUrl": "https://example.atlassian.net/images/icons/statuses/generic.png",
+     "name": "Done",
+     "id": "10001",
+     "statusCategory": {
+      "self": "https://example.atlassian.net/rest/api/3/statuscategory/3",
+      "id": 3,
+      "key": "done",
+      "colorName": "green",
+      "name": "Done"
+     }
+    }
+   }
+  },
+  {
+   "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+   "id": "10006",
+   "self": "https://example.atlassian.net/rest/api/3/issue/10006",
+   "key": "WR-7",
+   "fields": {
+    "statuscategorychangedate": "2026-11-27T21:46:28.938-0800",
+    "summary": "Choose the analytics tool",
+    "created": "2026-11-27T21:46:27.654-0800",
+    "resolutiondate": null,
+    "duedate": null,
+    "comment": {
+     "comments": [],
+     "self": "https://example.atlassian.net/rest/api/3/issue/10006/comment",
+     "maxResults": 0,
+     "total": 0,
+     "startAt": 0
+    },
+    "issuelinks": [],
+    "reporter": {
+     "self": "https://example.atlassian.net/rest/api/3/user?accountId=demo-account-1",
+     "accountId": "demo-account-1",
+     "emailAddress": "demo@example.com",
+     "avatarUrls": {},
+     "displayName": "Demo Lead",
+     "active": true,
+     "timeZone": "America/Los_Angeles",
+     "accountType": "atlassian"
+    },
+    "assignee": {
+     "self": "https://example.atlassian.net/rest/api/3/user?accountId=demo-account-1",
+     "accountId": "demo-account-1",
+     "emailAddress": "demo@example.com",
+     "avatarUrls": {},
+     "displayName": "Demo Lead",
+     "active": true,
+     "timeZone": "America/Los_Angeles",
+     "accountType": "atlassian"
+    },
+    "priority": {
+     "self": "https://example.atlassian.net/rest/api/3/priority/3",
+     "iconUrl": "https://example.atlassian.net/images/icons/priorities/medium_new.svg",
+     "name": "Medium",
+     "id": "3"
+    },
+    "updated": "2026-11-27T21:46:28.938-0800",
+    "status": {
+     "self": "https://example.atlassian.net/rest/api/3/status/10001",
+     "description": "",
+     "iconUrl": "https://example.atlassian.net/images/icons/statuses/generic.png",
+     "name": "Done",
+     "id": "10001",
+     "statusCategory": {
+      "self": "https://example.atlassian.net/rest/api/3/statuscategory/3",
+      "id": 3,
+      "key": "done",
+      "colorName": "green",
+      "name": "Done"
+     }
+    }
+   }
+  },
+  {
+   "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+   "id": "10005",
+   "self": "https://example.atlassian.net/rest/api/3/issue/10005",
+   "key": "WR-6",
+   "fields": {
+    "statuscategorychangedate": "2026-11-27T21:46:27.069-0800",
+    "summary": "Fix accessibility issues from the audit",
+    "created": "2026-11-27T21:46:26.630-0800",
+    "resolutiondate": null,
+    "duedate": null,
+    "comment": {
+     "comments": [],
+     "self": "https://example.atlassian.net/rest/api/3/issue/10005/comment",
+     "maxResults": 0,
+     "total": 0,
+     "startAt": 0
+    },
+    "issuelinks": [],
+    "reporter": {
+     "self": "https://example.atlassian.net/rest/api/3/user?accountId=demo-account-1",
+     "accountId": "demo-account-1",
+     "emailAddress": "demo@example.com",
+     "avatarUrls": {},
+     "displayName": "Demo Lead",
+     "active": true,
+     "timeZone": "America/Los_Angeles",
+     "accountType": "atlassian"
+    },
+    "assignee": {
+     "self": "https://example.atlassian.net/rest/api/3/user?accountId=demo-account-1",
+     "accountId": "demo-account-1",
+     "emailAddress": "demo@example.com",
+     "avatarUrls": {},
+     "displayName": "Demo Lead",
+     "active": true,
+     "timeZone": "America/Los_Angeles",
+     "accountType": "atlassian"
+    },
+    "priority": {
+     "self": "https://example.atlassian.net/rest/api/3/priority/3",
+     "iconUrl": "https://example.atlassian.net/images/icons/priorities/medium_new.svg",
+     "name": "Medium",
+     "id": "3"
+    },
+    "updated": "2026-11-27T21:46:26.739-0800",
+    "status": {
+     "self": "https://example.atlassian.net/rest/api/3/status/10000",
+     "description": "",
+     "iconUrl": "https://example.atlassian.net/images/icons/statuses/generic.png",
+     "name": "To Do",
+     "id": "10000",
+     "statusCategory": {
+      "self": "https://example.atlassian.net/rest/api/3/statuscategory/2",
+      "id": 2,
+      "key": "new",
+      "colorName": "blue-gray",
+      "name": "To Do"
+     }
+    }
+   }
+  },
+  {
+   "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+   "id": "10004",
+   "self": "https://example.atlassian.net/rest/api/3/issue/10004",
+   "key": "WR-5",
+   "fields": {
+    "statuscategorychangedate": "2026-11-27T21:46:25.908-0800",
+    "summary": "Draft press release for launch day",
+    "created": "2026-11-27T21:46:23.633-0800",
+    "resolutiondate": null,
+    "duedate": "2026-12-07",
+    "comment": {
+     "comments": [
+      {
+       "self": "https://example.atlassian.net/rest/api/3/issue/10004/comment/10004",
+       "id": "10004",
+       "author": {
+        "self": "https://example.atlassian.net/rest/api/3/user?accountId=demo-account-1",
+        "accountId": "demo-account-1",
+        "emailAddress": "demo@example.com",
+        "avatarUrls": {},
+        "displayName": "Demo Lead",
+        "active": true,
+        "timeZone": "America/Los_Angeles",
+        "accountType": "atlassian"
+       },
+       "body": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Quote from the pilot customer approved."
+           }
+          ]
+         }
+        ]
+       },
+       "updateAuthor": {
+        "self": "https://example.atlassian.net/rest/api/3/user?accountId=demo-account-1",
+        "accountId": "demo-account-1",
+        "emailAddress": "demo@example.com",
+        "avatarUrls": {},
+        "displayName": "Demo Lead",
+        "active": true,
+        "timeZone": "America/Los_Angeles",
+        "accountType": "atlassian"
+       },
+       "created": "2026-11-27T21:46:24.611-0800",
+       "updated": "2026-11-27T21:46:24.611-0800",
+       "jsdPublic": true
+      },
+      {
+       "self": "https://example.atlassian.net/rest/api/3/issue/10004/comment/10005",
+       "id": "10005",
+       "author": {
+        "self": "https://example.atlassian.net/rest/api/3/user?accountId=demo-account-1",
+        "accountId": "demo-account-1",
+        "emailAddress": "demo@example.com",
+        "avatarUrls": {},
+        "displayName": "Demo Lead",
+        "active": true,
+        "timeZone": "America/Los_Angeles",
+        "accountType": "atlassian"
+       },
+       "body": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Second quote still pending approval from their comms team."
+           }
+          ]
+         }
+        ]
+       },
+       "updateAuthor": {
+        "self": "https://example.atlassian.net/rest/api/3/user?accountId=demo-account-1",
+        "accountId": "demo-account-1",
+        "emailAddress": "demo@example.com",
+        "avatarUrls": {},
+        "displayName": "Demo Lead",
+        "active": true,
+        "timeZone": "America/Los_Angeles",
+        "accountType": "atlassian"
+       },
+       "created": "2026-11-27T21:46:25.077-0800",
+       "updated": "2026-11-27T21:46:25.077-0800",
+       "jsdPublic": true
+      }
+     ],
+     "self": "https://example.atlassian.net/rest/api/3/issue/10004/comment",
+     "maxResults": 2,
+     "total": 2,
+     "startAt": 0
+    },
+    "issuelinks": [],
+    "reporter": {
+     "self": "https://example.atlassian.net/rest/api/3/user?accountId=demo-account-1",
+     "accountId": "demo-account-1",
+     "emailAddress": "demo@example.com",
+     "avatarUrls": {},
+     "displayName": "Demo Lead",
+     "active": true,
+     "timeZone": "America/Los_Angeles",
+     "accountType": "atlassian"
+    },
+    "assignee": {
+     "self": "https://example.atlassian.net/rest/api/3/user?accountId=demo-account-1",
+     "accountId": "demo-account-1",
+     "emailAddress": "demo@example.com",
+     "avatarUrls": {},
+     "displayName": "Demo Lead",
+     "active": true,
+     "timeZone": "America/Los_Angeles",
+     "accountType": "atlassian"
+    },
+    "priority": {
+     "self": "https://example.atlassian.net/rest/api/3/priority/3",
+     "iconUrl": "https://example.atlassian.net/images/icons/priorities/medium_new.svg",
+     "name": "Medium",
+     "id": "3"
+    },
+    "updated": "2026-11-27T21:46:25.908-0800",
+    "status": {
+     "self": "https://example.atlassian.net/rest/api/3/status/10002",
+     "description": "",
+     "iconUrl": "https://example.atlassian.net/images/icons/statuses/generic.png",
+     "name": "In Review",
+     "id": "10002",
+     "statusCategory": {
+      "self": "https://example.atlassian.net/rest/api/3/statuscategory/4",
+      "id": 4,
+      "key": "indeterminate",
+      "colorName": "yellow",
+      "name": "In Progress"
+     }
+    }
+   }
+  },
+  {
+   "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+   "id": "10003",
+   "self": "https://example.atlassian.net/rest/api/3/issue/10003",
+   "key": "WR-4",
+   "fields": {
+    "statuscategorychangedate": "2026-11-27T21:46:22.680-0800",
+    "summary": "Send launch announcement email to customers",
+    "created": "2026-11-27T21:46:22.065-0800",
+    "resolutiondate": null,
+    "duedate": "2026-12-04",
+    "comment": {
+     "comments": [
+      {
+       "self": "https://example.atlassian.net/rest/api/3/issue/10003/comment/10003",
+       "id": "10003",
+       "author": {
+        "self": "https://example.atlassian.net/rest/api/3/user?accountId=demo-account-1",
+        "accountId": "demo-account-1",
+        "emailAddress": "demo@example.com",
+        "avatarUrls": {},
+        "displayName": "Demo Lead",
+        "active": true,
+        "timeZone": "America/Los_Angeles",
+        "accountType": "atlassian"
+       },
+       "body": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Draft v1 is ready for review; subject line still undecided."
+           }
+          ]
+         }
+        ]
+       },
+       "updateAuthor": {
+        "self": "https://example.atlassian.net/rest/api/3/user?accountId=demo-account-1",
+        "accountId": "demo-account-1",
+        "emailAddress": "demo@example.com",
+        "avatarUrls": {},
+        "displayName": "Demo Lead",
+        "active": true,
+        "timeZone": "America/Los_Angeles",
+        "accountType": "atlassian"
+       },
+       "created": "2026-11-27T21:46:23.126-0800",
+       "updated": "2026-11-27T21:46:23.126-0800",
+       "jsdPublic": true
+      }
+     ],
+     "self": "https://example.atlassian.net/rest/api/3/issue/10003/comment",
+     "maxResults": 1,
+     "total": 1,
+     "startAt": 0
+    },
+    "issuelinks": [],
+    "reporter": {
+     "self": "https://example.atlassian.net/rest/api/3/user?accountId=demo-account-1",
+     "accountId": "demo-account-1",
+     "emailAddress": "demo@example.com",
+     "avatarUrls": {},
+     "displayName": "Demo Lead",
+     "active": true,
+     "timeZone": "America/Los_Angeles",
+     "accountType": "atlassian"
+    },
+    "assignee": {
+     "self": "https://example.atlassian.net/rest/api/3/user?accountId=demo-account-1",
+     "accountId": "demo-account-1",
+     "emailAddress": "demo@example.com",
+     "avatarUrls": {},
+     "displayName": "Demo Lead",
+     "active": true,
+     "timeZone": "America/Los_Angeles",
+     "accountType": "atlassian"
+    },
+    "priority": {
+     "self": "https://example.atlassian.net/rest/api/3/priority/3",
+     "iconUrl": "https://example.atlassian.net/images/icons/priorities/medium_new.svg",
+     "name": "Medium",
+     "id": "3"
+    },
+    "updated": "2026-11-27T21:46:23.126-0800",
+    "status": {
+     "self": "https://example.atlassian.net/rest/api/3/status/10000",
+     "description": "",
+     "iconUrl": "https://example.atlassian.net/images/icons/statuses/generic.png",
+     "name": "To Do",
+     "id": "10000",
+     "statusCategory": {
+      "self": "https://example.atlassian.net/rest/api/3/statuscategory/2",
+      "id": 2,
+      "key": "new",
+      "colorName": "blue-gray",
+      "name": "To Do"
+     }
+    }
+   }
+  },
+  {
+   "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+   "id": "10000",
+   "self": "https://example.atlassian.net/rest/api/3/issue/10000",
+   "key": "WR-1",
+   "fields": {
+    "statuscategorychangedate": "2026-11-27T21:46:17.708-0800",
+    "summary": "Finalize homepage copy",
+    "created": "2026-11-27T21:46:14.375-0800",
+    "resolutiondate": null,
+    "duedate": "2026-11-26",
+    "comment": {
+     "comments": [
+      {
+       "self": "https://example.atlassian.net/rest/api/3/issue/10000/comment/10000",
+       "id": "10000",
+       "author": {
+        "self": "https://example.atlassian.net/rest/api/3/user?accountId=demo-account-1",
+        "accountId": "demo-account-1",
+        "emailAddress": "demo@example.com",
+        "avatarUrls": {},
+        "displayName": "Demo Lead",
+        "active": true,
+        "timeZone": "America/Los_Angeles",
+        "accountType": "atlassian"
+       },
+       "body": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Legal is fine with v3 except the 'guaranteed' wording in the pricing teaser."
+           }
+          ]
+         }
+        ]
+       },
+       "updateAuthor": {
+        "self": "https://example.atlassian.net/rest/api/3/user?accountId=demo-account-1",
+        "accountId": "demo-account-1",
+        "emailAddress": "demo@example.com",
+        "avatarUrls": {},
+        "displayName": "Demo Lead",
+        "active": true,
+        "timeZone": "America/Los_Angeles",
+        "accountType": "atlassian"
+       },
+       "created": "2026-11-27T21:46:16.305-0800",
+       "updated": "2026-11-27T21:46:16.305-0800",
+       "jsdPublic": true
+      },
+      {
+       "self": "https://example.atlassian.net/rest/api/3/issue/10000/comment/10001",
+       "id": "10001",
+       "author": {
+        "self": "https://example.atlassian.net/rest/api/3/user?accountId=demo-account-1",
+        "accountId": "demo-account-1",
+        "emailAddress": "demo@example.com",
+        "avatarUrls": {},
+        "displayName": "Demo Lead",
+        "active": true,
+        "timeZone": "America/Los_Angeles",
+        "accountType": "atlassian"
+       },
+       "body": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Remaining: swap the hero image caption and get sign-off from the product lead."
+           }
+          ]
+         }
+        ]
+       },
+       "updateAuthor": {
+        "self": "https://example.atlassian.net/rest/api/3/user?accountId=demo-account-1",
+        "accountId": "demo-account-1",
+        "emailAddress": "demo@example.com",
+        "avatarUrls": {},
+        "displayName": "Demo Lead",
+        "active": true,
+        "timeZone": "America/Los_Angeles",
+        "accountType": "atlassian"
+       },
+       "created": "2026-11-27T21:46:16.864-0800",
+       "updated": "2026-11-27T21:46:16.864-0800",
+       "jsdPublic": true
+      }
+     ],
+     "self": "https://example.atlassian.net/rest/api/3/issue/10000/comment",
+     "maxResults": 2,
+     "total": 2,
+     "startAt": 0
+    },
+    "issuelinks": [],
+    "reporter": {
+     "self": "https://example.atlassian.net/rest/api/3/user?accountId=demo-account-1",
+     "accountId": "demo-account-1",
+     "emailAddress": "demo@example.com",
+     "avatarUrls": {},
+     "displayName": "Demo Lead",
+     "active": true,
+     "timeZone": "America/Los_Angeles",
+     "accountType": "atlassian"
+    },
+    "assignee": {
+     "self": "https://example.atlassian.net/rest/api/3/user?accountId=demo-account-1",
+     "accountId": "demo-account-1",
+     "emailAddress": "demo@example.com",
+     "avatarUrls": {},
+     "displayName": "Demo Lead",
+     "active": true,
+     "timeZone": "America/Los_Angeles",
+     "accountType": "atlassian"
+    },
+    "priority": {
+     "self": "https://example.atlassian.net/rest/api/3/priority/3",
+     "iconUrl": "https://example.atlassian.net/images/icons/priorities/medium_new.svg",
+     "name": "Medium",
+     "id": "3"
+    },
+    "updated": "2026-11-27T21:46:17.708-0800",
+    "status": {
+     "self": "https://example.atlassian.net/rest/api/3/status/3",
+     "description": "This issue is being actively worked on at the moment by the assignee.",
+     "iconUrl": "https://example.atlassian.net/images/icons/statuses/inprogress.png",
+     "name": "In Progress",
+     "id": "3",
+     "statusCategory": {
+      "self": "https://example.atlassian.net/rest/api/3/statuscategory/4",
+      "id": 4,
+      "key": "indeterminate",
+      "colorName": "yellow",
+      "name": "In Progress"
+     }
+    }
+   }
+  }
+ ],
+ "isLast": true
+}

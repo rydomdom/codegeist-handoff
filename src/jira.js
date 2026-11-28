@@ -6,57 +6,7 @@
  * search result into the small shape that src/pack.js documents.
  */
 import api, { route } from '@forge/api';
-
-/** Fields requested from Jira search; only what the pack uses. */
-export const ISSUE_FIELDS = [
-  'summary',
-  'status',
-  'priority',
-  'duedate',
-  'updated',
-  'created',
-  'resolutiondate',
-  'assignee',
-  'reporter',
-  'issuelinks',
-  'comment',
-];
-
-const person = (u) => (u ? { accountId: u.accountId, displayName: u.displayName ?? 'Unknown' } : null);
-
-/**
- * Converts one Jira search result into the normalized issue used by pack.js.
- * `baseUrl` is the site address, used to build clickable links.
- */
-export function normalizeIssue(raw, baseUrl) {
-  const f = raw.fields ?? {};
-  // In Jira's standard "Blocks" link type, a link on THIS issue that carries
-  // an inwardIssue reads "this issue <is blocked by> inwardIssue".
-  const blockedBy = (f.issuelinks ?? [])
-    .filter((l) => l.inwardIssue && /blocked by/i.test(l.type?.inward ?? ''))
-    .map((l) => ({
-      key: l.inwardIssue.key,
-      summary: l.inwardIssue.fields?.summary ?? '',
-      statusCategory: l.inwardIssue.fields?.status?.statusCategory?.key ?? 'new',
-    }));
-  const commenters = (f.comment?.comments ?? []).map((c) => person(c.author)).filter(Boolean);
-  return {
-    key: raw.key,
-    summary: f.summary ?? '',
-    url: baseUrl ? `${baseUrl}/browse/${raw.key}` : null,
-    status: f.status?.name ?? '',
-    statusCategory: f.status?.statusCategory?.key ?? 'new',
-    priority: f.priority?.name ?? null,
-    dueDate: f.duedate ?? null,
-    updated: f.updated ?? null,
-    created: f.created ?? null,
-    resolutionDate: f.resolutiondate ?? null,
-    assignee: person(f.assignee),
-    reporter: person(f.reporter),
-    blockedBy,
-    commenters,
-  };
-}
+import { ISSUE_FIELDS, normalizeIssue, person } from './normalize.js';
 
 async function jiraJson(response, what) {
   if (!response.ok) {
@@ -94,12 +44,14 @@ export async function findPerson(query) {
 
 /**
  * Issues relevant to a handoff: everything the person is assigned and hasn't
- * finished, plus anything assigned to them that was finished in the window.
+ * finished, plus anything assigned to them that moved to Done in the window.
+ * (statusCategoryChangedDate, not resolved: team-managed projects often reach
+ * Done without a resolution.)
  * Pages through Jira's enhanced search until done or `limit` is reached.
  */
 export async function getIssuesFor(accountId, sinceDays, baseUrl, limit = 200) {
   const jql =
-    `assignee = "${accountId}" AND (statusCategory != Done OR resolved >= -${sinceDays}d) ORDER BY updated DESC`;
+    `assignee = "${accountId}" AND (statusCategory != Done OR statusCategoryChangedDate >= -${sinceDays}d) ORDER BY updated DESC`;
   const issues = [];
   let nextPageToken;
   do {
