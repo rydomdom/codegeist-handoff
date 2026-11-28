@@ -1,0 +1,22 @@
+{
+  "name": "codegeist-handoff",
+  "version": "0.1.0",
+  "description": "Handoff: one-click handover packs from Jira and Confluence, as a Rovo agent and MCP tools on Atlassian Forge.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "test": "vitest run",
+    "lint": "forge lint"
+  },
+  "dependencies": {
+    "@forge/api": "^8.5.1",
+    "@forge/bridge": "^7.4.0",
+    "@forge/react": "^12.6.0",
+    "@forge/resolver": "^2.0.2",
+    "react": "^18.3.1"
+  },
+  "devDependencies": {
+    "vitest": "^4.1.11"
+  }
+}
