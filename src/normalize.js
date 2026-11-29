@@ -132,3 +132,23 @@ export function mergePages(edited, mentionsByKey) {
 export function isHandoffPage(page) {
   return /^Handoff: .+ \(\d{4}-\d{2}-\d{2}\)/.test(page?.title ?? '');
 }
+
+/**
+ * Picks the person a typed name or email means, from Jira user search results.
+ * Returns { person } or { candidates: [names] } when it can't tell, or
+ * { person: null } when nobody matches. Deactivated accounts are allowed
+ * (people who have left are the classic handoff) and marked as such.
+ */
+export function choosePerson(query, users) {
+  const q = String(query ?? '').trim().toLowerCase();
+  const label = (u) => (u.active === false ? `${u.displayName} (deactivated)` : u.displayName);
+  const pick = (u) => ({ person: { ...person(u), deactivated: u.active === false } });
+  const exact = users.filter((u) => (u.displayName ?? '').toLowerCase() === q || (u.emailAddress ?? '').toLowerCase() === q);
+  if (exact.length === 1) return pick(exact[0]);
+  if (exact.length > 1) return { candidates: exact.map((u) => (u.emailAddress ? `${label(u)} <${u.emailAddress}>` : label(u))) };
+  const active = users.filter((u) => u.active !== false);
+  const pool = active.length ? active : users;
+  if (pool.length === 1) return pick(pool[0]);
+  if (pool.length > 1) return { candidates: pool.slice(0, 6).map(label) };
+  return { person: null };
+}

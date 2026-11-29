@@ -6,7 +6,10 @@
  * search result into the small shape that src/pack.js documents.
  */
 import api, { route } from '@forge/api';
-import { ISSUE_FIELDS, attachBlockerOwners, normalizeIssue, openBlockerKeys, person } from './normalize.js';
+import { ISSUE_FIELDS, attachBlockerOwners, choosePerson, normalizeIssue, openBlockerKeys, person } from './normalize.js';
+
+/** Most open issues read for one pack (most recently updated first). */
+export const ISSUE_LIMIT = 200;
 
 async function jiraJson(response, what) {
   if (!response.ok) {
@@ -26,7 +29,8 @@ export async function getBaseUrl() {
 /** The person who is asking, as a Person. */
 export async function getMyself() {
   const res = await api.asUser().requestJira(route`/rest/api/3/myself`);
-  return person(await jiraJson(res, 'current user lookup'));
+  const me = await jiraJson(res, 'current user lookup');
+  return { ...person(me), timeZone: me.timeZone ?? null };
 }
 
 /**
@@ -34,12 +38,9 @@ export async function getMyself() {
  * Exact display-name matches win over partial ones.
  */
 export async function findPerson(query) {
-  const res = await api.asUser().requestJira(route`/rest/api/3/user/search?query=${query}&maxResults=10`);
-  const users = (await jiraJson(res, 'user search')).filter((u) => u.accountType === 'atlassian' && u.active !== false);
-  if (users.length === 0) return null;
-  const q = query.trim().toLowerCase();
-  const exact = users.find((u) => (u.displayName ?? '').toLowerCase() === q);
-  return person(exact ?? users[0]);
+  const res = await api.asUser().requestJira(route`/rest/api/3/user/search?query=${query}&maxResults=20`);
+  const users = (await jiraJson(res, 'user search')).filter((u) => u.accountType === 'atlassian');
+  return choosePerson(query, users);
 }
 
 /**
@@ -49,7 +50,7 @@ export async function findPerson(query) {
  * Done without a resolution.)
  * Pages through Jira's enhanced search until done or `limit` is reached.
  */
-export async function getIssuesFor(accountId, sinceDays, baseUrl, limit = 200) {
+export async function getIssuesFor(accountId, sinceDays, baseUrl, limit = ISSUE_LIMIT) {
   const jql =
     `assignee = "${accountId}" AND (statusCategory != Done OR statusCategoryChangedDate >= -${sinceDays}d) ORDER BY updated DESC`;
   const issues = [];
@@ -65,7 +66,9 @@ export async function getIssuesFor(accountId, sinceDays, baseUrl, limit = 200) {
     for (const raw of page.issues ?? []) issues.push(normalizeIssue(raw, baseUrl));
     nextPageToken = page.nextPageToken;
   } while (nextPageToken && issues.length < limit);
-  return issues.slice(0, limit);
+  // Say so when there was more than we read, instead of presenting a partial
+  // list as the whole picture.
+  return { issues: issues.slice(0, limit), truncated: Boolean(nextPageToken) || issues.length > limit };
 }
 
 /**
@@ -76,31 +79,43 @@ export async function getIssuesFor(accountId, sinceDays, baseUrl, limit = 200) {
 export async function withBlockerOwners(issues) {
   const keys = openBlockerKeys(issues).slice(0, 100);
   if (keys.length === 0) return issues;
-  let page;
+  return attachBlockerOwners(issues, await ownersOf(keys, 0));
+}
+
+/**
+ * Assignees for a set of issue keys. One issue in a project the viewer can't
+ * see makes JQL reject the whole query, so on failure split the keys and try
+ * each half, down to single keys; the unreadable ones are simply skipped.
+ */
+async function ownersOf(keys, depth) {
   try {
     const res = await api.asUser().requestJira(route`/rest/api/3/search/jql`, {
       method: 'POST',
       headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
       body: JSON.stringify({ jql: `key in (${keys.join(',')})`, fields: ['assignee'], maxResults: keys.length }),
     });
-    page = await jiraJson(res, 'blocker lookup');
+    const page = await jiraJson(res, 'blocker lookup');
+    const owners = {};
+    for (const raw of page.issues ?? []) {
+      const owner = person(raw.fields?.assignee);
+      if (owner) owners[raw.key] = owner;
+    }
+    return owners;
   } catch (err) {
-    // A blocker in a project the viewer can't see makes JQL reject the whole
-    // query. Owners are a nice-to-have: keep the pack, skip the names.
-    console.warn(`Skipping blocker owners: ${err.message}`);
-    return issues;
+    if (keys.length === 1 || depth >= 7) {
+      console.warn(`Skipping blocker owners for ${keys.join(',')}: ${err.message}`);
+      return {};
+    }
+    const mid = Math.ceil(keys.length / 2);
+    const [a, b] = await Promise.all([ownersOf(keys.slice(0, mid), depth + 1), ownersOf(keys.slice(mid), depth + 1)]);
+    return { ...a, ...b };
   }
-  const owners = {};
-  for (const raw of page.issues ?? []) {
-    const owner = person(raw.fields?.assignee);
-    if (owner) owners[raw.key] = owner;
-  }
-  return attachBlockerOwners(issues, owners);
 }
 
 /** A person by account ID (from a user picker), or null. */
 export async function getPersonById(accountId) {
   const res = await api.asUser().requestJira(route`/rest/api/3/user?accountId=${accountId}`);
   if (res.status === 404) return null;
-  return person(await jiraJson(res, 'user lookup'));
+  const u = await jiraJson(res, 'user lookup');
+  return { ...person(u), deactivated: u.active === false };
 }

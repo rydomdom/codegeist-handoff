@@ -7,6 +7,7 @@ import React, { useState } from 'react';
 import ForgeReconciler, {
   Box,
   Button,
+  DatePicker,
   DynamicTable,
   Heading,
   Inline,
@@ -34,13 +35,15 @@ const WINDOWS = [
 
 /** Lozenge colour for a reason, so urgency is visible at a glance. */
 const tone = (why) =>
-  /overdue|blocked/.test(why) ? 'removed' : /due (today|in)/.test(why) ? 'moved' : /needs a new date/.test(why) ? 'default' : 'inprogress';
+  /overdue|blocked|while they're away/.test(why) ? 'removed' : /due (today|in)/.test(why) ? 'moved' : /needs a new date/.test(why) ? 'default' : 'inprogress';
 
 const IssueLink = ({ item }) => (item.url ? <Link href={item.url} openNewTab>{item.key}</Link> : <Text>{item.key}</Text>);
 
 const App = () => {
   const [accountId, setAccountId] = useState(null);
   const [days, setDays] = useState(WINDOWS[1]);
+  const [awayFrom, setAwayFrom] = useState('');
+  const [awayUntil, setAwayUntil] = useState('');
   const [pack, setPack] = useState(null);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -53,7 +56,7 @@ const App = () => {
     setError(null);
     setPack(null);
     setPublished(null);
-    const result = await invoke('buildPack', { accountId, days: days.value }).catch((err) => ({ error: `Something went wrong: ${err.message}` }));
+    const result = await invoke('buildPack', { accountId, days: days.value, awayFrom, awayUntil }).catch((err) => ({ error: `Something went wrong: ${err.message}` }));
     setLoading(false);
     if (result.error) setError(result.error);
     else setPack(result);
@@ -62,7 +65,7 @@ const App = () => {
   const publish = async () => {
     setPublishing(true);
     setError(null);
-    const result = await invoke('publish', { accountId, days: days.value, spaceKey }).catch((err) => ({ error: `Something went wrong: ${err.message}` }));
+    const result = await invoke('publish', { accountId, days: days.value, awayFrom, awayUntil, spaceKey }).catch((err) => ({ error: `Something went wrong: ${err.message}` }));
     setPublishing(false);
     if (result.error) setError(result.error);
     else setPublished(result);
@@ -95,6 +98,14 @@ const App = () => {
           <Label labelFor="window">Activity window</Label>
           <Select id="window" options={WINDOWS} value={days} onChange={setDays} />
         </Box>
+        <Box xcss={{ width: '170px' }}>
+          <Label labelFor="away-from">Away from (optional)</Label>
+          <DatePicker id="away-from" value={awayFrom} onChange={(v) => setAwayFrom(v ?? '')} />
+        </Box>
+        <Box xcss={{ width: '170px' }}>
+          <Label labelFor="away-until">Back after</Label>
+          <DatePicker id="away-until" value={awayUntil} onChange={(v) => setAwayUntil(v ?? '')} />
+        </Box>
         <Button appearance="primary" onClick={build} isDisabled={loading}>Build handoff pack</Button>
       </Inline>
 
@@ -106,6 +117,11 @@ const App = () => {
           <SectionMessage appearance="information" title={`Handoff for ${pack.person}`}>
             <Text>{pack.summary}</Text>
           </SectionMessage>
+          {pack.notes?.length > 0 && (
+            <SectionMessage appearance="warning" title="Part of the data couldn't be read">
+              {pack.notes.map((n) => <Text key={n}>{n}</Text>)}
+            </SectionMessage>
+          )}
 
           <Stack space="space.100">
             <Heading as="h2">Start here</Heading>
@@ -178,6 +194,7 @@ const App = () => {
               </Box>
               <Button appearance="primary" onClick={publish} isDisabled={publishing}>{publishing ? 'Publishing…' : 'Publish page'}</Button>
             </Inline>
+            <Text>Publishing reads Jira and Confluence again, so the page reflects any changes since you built the pack.</Text>
             {published && (
               <SectionMessage appearance="success" title="Published">
                 <Text>Created <Link href={published.url} openNewTab>{published.title}</Link> in {published.space}.</Text>

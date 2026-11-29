@@ -44,7 +44,7 @@ describe('the pack for the seeded project', () => {
   });
 
   it('counts open, done and pages correctly', () => {
-    expect(pack.counts).toEqual({ open: 6, active: 6, stale: 0, needsAttention: 3, recentlyDone: 3, docs: 0 });
+    expect(pack.counts).toEqual({ open: 6, active: 6, stale: 0, needsAttention: 3, dueWhileAway: 0, recentlyDone: 3, docs: 0 });
     expect(summarize(pack)).toMatch(/^Demo Lead has 6 open items, 3 need attention first/);
   });
 });
@@ -145,5 +145,30 @@ describe('own pages', () => {
     const own = { id: '9', title: 'Handoff: Emma Paris (2026-11-29) 15:12 UTC', url: 'u9', lastModified: '2026-11-29T00:00:00Z', contributors: [] };
     const plan = { id: '1', title: 'Launch plan', url: 'u1', lastModified: '2026-11-29T00:00:00Z', contributors: [] };
     expect(mergePages([], { 'MC-69': [own, plan] }).map((p) => p.title)).toEqual(['Launch plan']);
+  });
+});
+
+import { choosePerson } from '../src/normalize.js';
+
+describe('choosing a person from a typed name', () => {
+  const u = (id, name, extra = {}) => ({ accountId: id, displayName: name, accountType: 'atlassian', active: true, ...extra });
+  it('takes a unique exact match', () => {
+    expect(choosePerson('Emma Paris', [u('1', 'Emma Paris'), u('2', 'Emma Parisi')]).person.accountId).toBe('1');
+  });
+  it('asks when two people share the name', () => {
+    expect(choosePerson('Alex Kim', [u('1', 'Alex Kim'), u('2', 'Alex Kim')]).candidates).toHaveLength(2);
+  });
+  it('asks when a partial name fits several people', () => {
+    expect(choosePerson('Alex', [u('1', 'Alex Kim'), u('2', 'Alex Ruiz')]).candidates).toEqual(['Alex Kim', 'Alex Ruiz']);
+  });
+  it('finds someone who has left, and marks them deactivated', () => {
+    const r = choosePerson('Jo Lee', [u('9', 'Jo Lee', { active: false })]);
+    expect(r.person).toMatchObject({ accountId: '9', deactivated: true });
+  });
+  it('prefers active people for a partial name', () => {
+    expect(choosePerson('Jo', [u('1', 'Jo Lee', { active: false }), u('2', 'Jo Park')]).person.accountId).toBe('2');
+  });
+  it('returns no person when nothing matches', () => {
+    expect(choosePerson('Nobody', [])).toEqual({ person: null });
   });
 });

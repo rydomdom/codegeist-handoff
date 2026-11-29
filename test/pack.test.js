@@ -203,3 +203,39 @@ describe('ranking obeys the stale idea', () => {
     expect(scoreIssue(issue({ status: 'Unblocked' }), NOW).reasons).toEqual([]);
   });
 });
+
+describe('away dates', () => {
+  it('puts anything due while they are away into Start here, and says so', () => {
+    const later = issue({ key: 'OPS-7', summary: 'Quarterly numbers', dueDate: '2026-12-15', priority: 'Low' });
+    const before = issue({ key: 'OPS-8', dueDate: '2026-12-03', priority: 'Low' });
+    const pack = buildHandoffPack({ person: ana, issues: [later, before], pages: [], now: NOW, away: { from: '2026-12-10', until: '2026-12-20' } });
+    const r = pack.openWork.find((x) => x.issue.key === 'OPS-7');
+    expect(r.reasons).toContain("due Dec 15, while they're away");
+    expect(pack.needsAttention.map((x) => x.issue.key)).toContain('OPS-7');
+    expect(pack.counts.dueWhileAway).toBe(1);
+    expect(summarize(pack)).toContain("Away Dec 10 to Dec 20: 1 item falls due while they're out.");
+  });
+
+  it('ignores invalid dates and swaps a reversed range', async () => {
+    const { normalizeAway } = await import('../src/pack.js');
+    expect(normalizeAway({ from: 'next week' })).toBeNull();
+    expect(normalizeAway({ from: '2026-12-20', until: '2026-12-10' })).toEqual({ from: '2026-12-10', until: '2026-12-20' });
+    expect(normalizeAway({ from: '2026-12-10' })).toEqual({ from: '2026-12-10', until: '2026-12-10' });
+  });
+});
+
+describe('calendar days in the reader time zone', () => {
+  it('keeps "due today" all afternoon in Los Angeles', () => {
+    const laAfternoon = new Date('2026-12-02T00:30:00Z'); // 4:30 PM Dec 1 in LA
+    expect(daysUntil('2026-12-01', laAfternoon, 'America/Los_Angeles')).toBe(0);
+    expect(daysUntil('2026-12-01', laAfternoon)).toBe(-1); // UTC is already Dec 2
+  });
+});
+
+describe('incomplete data', () => {
+  it('says when part of the data could not be read', () => {
+    const pack = buildHandoffPack({ person: ana, issues: [issue({})], pages: [], now: NOW, notes: ['Related pages could not be read.'] });
+    expect(summarize(pack)).toMatch(/Note: Related pages could not be read\.$/);
+    expect(renderStorage(pack)).toContain('<strong>Incomplete data:</strong>');
+  });
+});

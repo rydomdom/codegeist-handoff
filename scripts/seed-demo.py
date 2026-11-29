@@ -150,6 +150,8 @@ def main():
     ap.add_argument("--confluence-space")
     ap.add_argument("--pages-only", action="store_true",
                     help="only create the Confluence pages, for a project that is already seeded")
+    ap.add_argument("--refresh", action="store_true",
+                    help="move the seeded issues' due dates so they are relative to today again (run on recording day)")
     ap.add_argument("--force", action="store_true")
     args = ap.parse_args()
     if not (SITE and EMAIL and TOKEN):
@@ -158,6 +160,17 @@ def main():
     existing = call("POST", "/rest/api/3/search/jql",
                     {"jql": f'project = "{args.project}" AND labels = "{LABEL}" ORDER BY key DESC', "maxResults": 50,
                      "fields": ["summary", "assignee"]})
+    if args.refresh:
+        by_summary = {}
+        for i in existing.get("issues", []):  # newest first
+            by_summary.setdefault(i["fields"]["summary"], i)
+        for name, w in WORK.items():
+            issue, due = by_summary.get(w[0]), w[3]
+            if issue is None or due is None:
+                continue
+            call("PUT", f"/rest/api/3/issue/{issue['key']}", {"fields": {"duedate": day(due)}})
+            print(f"{issue['key']:<8} due {day(due)}  {w[0]}")
+        return
     if args.pages_only:
         if not args.confluence_space:
             sys.exit("--pages-only needs --confluence-space")

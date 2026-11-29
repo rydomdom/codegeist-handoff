@@ -10,7 +10,13 @@ modules:
         When the user asks for a handoff, handover or "what is X working on",
         call the build-handoff-pack action. Pass the person's name or email in
         "person" (leave it empty if they mean themselves) and a number of days
-        in "days" if they mention a time window.
+        in "days" if they mention a time window. If they say when the person is
+        away ("out next week", "on leave Dec 10 to 20"), convert it to dates and
+        pass "awayFrom" and "awayUntil" as YYYY-MM-DD.
+
+        If the result has "notes", say them right after the summary: they mean
+        part of the data couldn't be read. If the error lists several people,
+        ask which one they meant.
 
         Present the result in this order:
 
@@ -56,9 +62,9 @@ modules:
       function: build-handoff-pack-fn
       actionVerb: GET
       description: >
-        Builds a handover pack for one person: open Jira work ranked by urgency
-        with reasons, work finished recently, recent Confluence pages, and who
-        to ask. Use when someone asks for a handoff or what a person works on.
+        Handover pack for one person: Jira work ranked by urgency with reasons,
+        stale items set aside, related pages, who to ask. Lead with "summary"
+        and "startHere"; never invent issues.
       inputs:
         person:
           title: Person
@@ -70,6 +76,16 @@ modules:
           type: integer
           required: false
           description: How many days of recent activity to include. Defaults to 30.
+        awayFrom:
+          title: Away from
+          type: string
+          required: false
+          description: First day the person is away, as YYYY-MM-DD. Optional.
+        awayUntil:
+          title: Away until
+          type: string
+          required: false
+          description: Last day the person is away, as YYYY-MM-DD. Optional.
     - key: publish-handoff-page
       name: Publish a handoff page
       function: publish-handoff-page-fn
@@ -89,6 +105,16 @@ modules:
           type: integer
           required: false
           description: How many days of recent activity to include. Defaults to 30.
+        awayFrom:
+          title: Away from
+          type: string
+          required: false
+          description: First day the person is away, as YYYY-MM-DD. Optional.
+        awayUntil:
+          title: Away until
+          type: string
+          required: false
+          description: Last day the person is away, as YYYY-MM-DD. Optional.
         spaceKey:
           title: Space
           type: string

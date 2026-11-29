@@ -4,9 +4,9 @@
  * Rovo actions and MCP tools receive (payload, context): `payload` holds the
  * action's inputs plus a `context` object describing where the user is.
  */
-import { buildHandoffPack as buildPack, isStale, renderStorage, summarize } from './pack.js';
+import { buildHandoffPack as buildPack, isStale, normalizeAway, renderStorage, summarize } from './pack.js';
 import { getRelevantPages, publishPage } from './confluence.js';
-import { findPerson, getBaseUrl, getIssuesFor, getMyself, getPersonById, withBlockerOwners } from './jira.js';
+import { ISSUE_LIMIT, findPerson, getBaseUrl, getIssuesFor, getMyself, getPersonById, withBlockerOwners } from './jira.js';
 
 const DEFAULT_DAYS = 30;
 const MAX_DAYS = 180;
@@ -28,6 +28,8 @@ export function packForAgent(pack) {
     summary: summarize(pack),
     person: pack.person.displayName,
     windowDays: pack.sinceDays,
+    away: pack.away,
+    notes: pack.notes,
     startHere: pack.needsAttention.map((r) => ({
       key: r.issue.key,
       summary: r.issue.summary,
@@ -78,21 +80,39 @@ async function makePackUnsafe(payload) {
   const who = (payload?.person ?? '').trim();
 
   const me = await getMyself();
-  const person = payload?.accountId ? await getPersonById(payload.accountId) : who ? await findPerson(who) : me;
+  let person = me;
+  if (payload?.accountId) {
+    person = await getPersonById(payload.accountId);
+  } else if (who) {
+    const found = await findPerson(who);
+    if (found.candidates) {
+      return { error: `More than one person matches "${who}": ${found.candidates.join('; ')}. Which one did you mean?`, candidates: found.candidates };
+    }
+    person = found.person;
+  }
   if (!person) {
     return { error: `I couldn't find anyone matching "${who}". Try their full name or email address.` };
   }
 
   const baseUrl = await getBaseUrl();
   const now = new Date();
-  const issues = await withBlockerOwners(await getIssuesFor(person.accountId, days, baseUrl));
+  const timeZone = me?.timeZone ?? undefined;
+  const away = normalizeAway({ from: payload?.awayFrom, until: payload?.awayUntil });
+  const { issues: raw, truncated } = await getIssuesFor(person.accountId, days, baseUrl);
+  const issues = await withBlockerOwners(raw);
   // Look for pages about the person's live work (not the stale backlog).
   const liveKeys = issues
-    .filter((i) => i.statusCategory !== 'done' && i.assignee?.accountId === person.accountId && !isStale(i, now))
+    .filter((i) => i.statusCategory !== 'done' && i.assignee?.accountId === person.accountId && !isStale(i, now, timeZone))
     .map((i) => i.key)
     .slice(0, MAX_PAGE_LOOKUPS);
-  const pages = await getRelevantPages(person.accountId, days, liveKeys, baseUrl);
-  const pack = buildPack({ person, issues, pages, now, sinceDays: days, askerId: me?.accountId });
+  const { pages, unavailable } = await getRelevantPages(person.accountId, days, liveKeys, baseUrl);
+
+  const notes = [];
+  if (person.deactivated) notes.push(`${person.displayName}'s account is deactivated, so nobody is watching this work.`);
+  if (truncated) notes.push(`Showing the ${ISSUE_LIMIT} most recently updated issues; there are more.`);
+  if (unavailable) notes.push(unavailable);
+
+  const pack = buildPack({ person, issues, pages, now, sinceDays: days, askerId: me?.accountId, away, timeZone, notes });
   return { pack, baseUrl, askerId: me?.accountId };
 }
 

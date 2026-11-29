@@ -42,20 +42,44 @@ export const STALE_OVERDUE_DAYS = 30;
  * "overdue by 600 days" would bury the real work, so they get their own
  * list: confirm with the team, then close or re-plan.
  */
-export function isStale(issue, now) {
+export function isStale(issue, now, timeZone) {
   const idle = daysSince(issue.updated, now);
   if (idle === null || idle < STALE_IDLE_DAYS) return false;
-  const due = daysUntil(issue.dueDate, now);
+  const due = daysUntil(issue.dueDate, now, timeZone);
   return due === null || due < -STALE_OVERDUE_DAYS;
 }
 
-/** Whole days from `now` until `dateStr` (negative when overdue). */
-export function daysUntil(dateStr, now) {
-  if (!dateStr) return null;
-  const due = Date.parse(`${dateStr}T23:59:59Z`);
-  if (Number.isNaN(due)) return null;
-  return Math.floor((due - now.getTime()) / DAY_MS);
+/** Today's calendar date (YYYY-MM-DD) in a time zone; UTC when none is known. */
+export function todayIn(now, timeZone) {
+  try {
+    return new Intl.DateTimeFormat('en-CA', { timeZone: timeZone || 'UTC', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+  } catch {
+    return now.toISOString().slice(0, 10);
+  }
 }
+
+const dayNumber = (ymd) => {
+  const t = Date.parse(`${ymd}T00:00:00Z`);
+  return Number.isNaN(t) ? null : Math.round(t / DAY_MS);
+};
+
+/**
+ * Whole calendar days from today (in `timeZone`) until `dateStr`; negative
+ * when overdue. Calendar dates, not instants: an item due today stays "due
+ * today" all day wherever the reader is.
+ */
+export function daysUntil(dateStr, now, timeZone) {
+  if (!dateStr) return null;
+  const due = dayNumber(dateStr);
+  const today = dayNumber(todayIn(now, timeZone));
+  return due === null || today === null ? null : due - today;
+}
+
+/** A YYYY-MM-DD string, or null. */
+export const validDate = (s) => (typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s.trim()) && dayNumber(s.trim()) !== null ? s.trim() : null);
+
+const shortDate = (ymd) =>
+  new Date(`${ymd}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 
 /** Whole days since an ISO timestamp. */
 export function daysSince(iso, now) {
@@ -74,11 +98,11 @@ export function openBlockers(issue) {
  * Scores one open issue and explains the score in plain words, so the pack
  * can say *why* something is near the top instead of just ordering it.
  */
-export function scoreIssue(issue, now) {
+export function scoreIssue(issue, now, { away = null, timeZone } = {}) {
   const reasons = [];
   let score = 0;
 
-  const due = daysUntil(issue.dueDate, now);
+  const due = daysUntil(issue.dueDate, now, timeZone);
   // A due date more than a month gone is fiction, not urgency: it shouldn't
   // also collect priority and "in progress" points and land in Start here.
   const dateUntrusted = due !== null && due < -STALE_OVERDUE_DAYS;
@@ -91,6 +115,17 @@ export function scoreIssue(issue, now) {
   } else if (due !== null && due <= 7) {
     score += 3;
     reasons.push(due === 0 ? 'due today' : `due in ${due} day${due === 1 ? '' : 's'}`);
+  }
+
+  // The point of a handoff: what falls due while they're out is someone
+  // else's problem now, so it always makes Start here.
+  if (!dateUntrusted && away && issue.dueDate && issue.dueDate >= away.from && issue.dueDate <= away.until) {
+    score += 4;
+    // One reason, not two: replace "due in 4 days" with the date and why.
+    const i = reasons.findIndex((r) => r === 'due today' || r.startsWith('due in '));
+    const text = `due ${shortDate(issue.dueDate)}, while they're away`;
+    if (i >= 0) reasons[i] = text;
+    else reasons.push(text);
   }
 
   // Blockers stay strong either way: someone has to unblock it.
@@ -148,25 +183,35 @@ export function collaborators(issue, excludeIds) {
   return [...counts.values()].sort((a, b) => b.weight - a.weight).map((c) => c.person);
 }
 
+/** { from, until } as YYYY-MM-DD with from <= until, or null when not given or invalid. */
+export function normalizeAway(away) {
+  const from = validDate(away?.from);
+  const until = validDate(away?.until) ?? from;
+  if (!from) return null;
+  return from <= until ? { from, until } : { from: until, until: from };
+}
+
 /**
  * The whole pack. `since` bounds "recent" activity; `now` is injected so the
  * output is reproducible in tests and in the demo.
  */
-export function buildHandoffPack({ person, issues, pages, now = new Date(), sinceDays = 30, askerId = null }) {
+export function buildHandoffPack({ person, issues, pages, now = new Date(), sinceDays = 30, askerId = null, away = null, timeZone, notes = [] }) {
+  away = normalizeAway(away);
   const exclude = [person.accountId, askerId].filter(Boolean);
   const open = issues.filter((i) => i.statusCategory !== 'done' && i.assignee?.accountId === person.accountId);
 
   const stale = open
-    .filter((i) => isStale(i, now))
+    .filter((i) => isStale(i, now, timeZone))
     .sort((a, b) => (a.updated ?? '').localeCompare(b.updated ?? '') || a.key.localeCompare(b.key))
     .map((issue) => ({ issue, idleDays: daysSince(issue.updated, now) }));
 
   const ranked = open
-    .filter((i) => !isStale(i, now))
-    .map((issue) => ({ issue, ...scoreIssue(issue, now), askFirst: collaborators(issue, exclude)[0] ?? null }))
+    .filter((i) => !isStale(i, now, timeZone))
+    .map((issue) => ({ issue, ...scoreIssue(issue, now, { away, timeZone }), askFirst: collaborators(issue, exclude)[0] ?? null }))
     .sort((a, b) => b.score - a.score || (a.issue.dueDate ?? '9999').localeCompare(b.issue.dueDate ?? '9999') || a.issue.key.localeCompare(b.issue.key));
 
   const needsAttention = ranked.filter((r) => r.score >= 4);
+  const dueWhileAway = away ? ranked.filter((r) => r.reasons.some((x) => x.endsWith("while they're away"))).length : 0;
 
   const recentlyDone = issues
     .filter((i) => i.statusCategory === 'done' && (daysSince(i.resolutionDate ?? i.updated, now) ?? Infinity) <= sinceDays)
@@ -205,7 +250,9 @@ export function buildHandoffPack({ person, issues, pages, now = new Date(), sinc
     person,
     generatedAt: now.toISOString(),
     sinceDays,
-    counts: { open: open.length, active: ranked.length, stale: stale.length, needsAttention: needsAttention.length, recentlyDone: recentlyDone.length, docs: docs.length },
+    away,
+    notes,
+    counts: { open: open.length, active: ranked.length, stale: stale.length, needsAttention: needsAttention.length, dueWhileAway, recentlyDone: recentlyDone.length, docs: docs.length },
     openWork: ranked,
     needsAttention,
     stale,
@@ -228,7 +275,11 @@ export function summarize(pack) {
   parts.push(`${counts.docs} related Confluence page${counts.docs === 1 ? '' : 's'}`);
   const top = pack.needsAttention[0];
   const lead = top ? ` Start with ${top.issue.key} (${top.reasons.join(', ')}).` : '';
-  return `${parts.join(', ')}.${lead}`;
+  const away = pack.away
+    ? ` Away ${shortDate(pack.away.from)}${pack.away.until !== pack.away.from ? ` to ${shortDate(pack.away.until)}` : ''}: ${counts.dueWhileAway} item${counts.dueWhileAway === 1 ? '' : 's'} fall${counts.dueWhileAway === 1 ? 's' : ''} due while they're out.`
+    : '';
+  const notes = pack.notes?.length ? ` Note: ${pack.notes.join(' ')}` : '';
+  return `${parts.join(', ')}.${away}${lead}${notes}`;
 }
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -239,6 +290,7 @@ export function renderStorage(pack) {
   const out = [];
   out.push(`<p><em>Generated ${esc(pack.generatedAt.slice(0, 10))} by Handoff. Activity window: last ${pack.sinceDays} days.</em></p>`);
   out.push(`<p>${esc(summarize(pack))}</p>`);
+  if (pack.notes?.length) out.push(`<p><strong>Incomplete data:</strong> ${esc(pack.notes.join(' '))}</p>`);
 
   out.push('<h2>Start here</h2>');
   if (pack.needsAttention.length === 0) out.push('<p>Nothing is overdue, blocked or urgent.</p>');

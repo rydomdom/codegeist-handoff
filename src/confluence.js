@@ -29,16 +29,24 @@ async function searchPages(cql, baseUrl, limit) {
  * Jira-only site still gets a pack.
  */
 export async function getRelevantPages(accountId, sinceDays, issueKeys, baseUrl) {
-  try {
-    const [edited, ...mentioned] = await Promise.all([
-      searchPages(pageSearchCql(accountId, sinceDays), baseUrl, 25),
-      ...issueKeys.map((key) => searchPages(pageMentionCql(key), baseUrl, 10)),
-    ]);
-    return mergePages(edited, Object.fromEntries(issueKeys.map((k, i) => [k, mentioned[i]])));
-  } catch (err) {
-    console.warn(`Skipping Confluence pages: ${err.message}`);
-    return [];
-  }
+  const results = await Promise.allSettled([
+    searchPages(pageSearchCql(accountId, sinceDays), baseUrl, 25),
+    ...issueKeys.map((key) => searchPages(pageMentionCql(key), baseUrl, 10)),
+  ]);
+  const failed = results.filter((r) => r.status === 'rejected');
+  for (const f of failed) console.warn(`Confluence search failed: ${f.reason?.message}`);
+  const ok = (r) => (r.status === 'fulfilled' ? r.value : []);
+  const [edited, ...mentioned] = results;
+  const pages = mergePages(ok(edited), Object.fromEntries(issueKeys.map((k, i) => [k, ok(mentioned[i])])));
+  // Keep what worked, and say plainly what didn't, so "no pages" is never a
+  // silent failure.
+  const unavailable =
+    failed.length === 0
+      ? null
+      : failed.length === results.length
+        ? 'Related Confluence pages could not be read (Confluence may not be connected, or you may not have access).'
+        : `Some Confluence searches failed (${failed.length} of ${results.length}), so related pages may be incomplete.`;
+  return { pages, unavailable };
 }
 
 /*
@@ -82,6 +90,9 @@ export async function resolveSpace(input, askerId) {
   const spaces = await listSpaces('global');
   const key = matchSpace(wanted, spaces);
   if (key) return spaces.find((sp) => sp.key === key);
+  const w = wanted.toLowerCase().replace(/\s+space$/, '').trim();
+  const several = spaces.filter((sp) => sp.name.toLowerCase().includes(w));
+  if (several.length > 1) throw new Error(`More than one space matches "${wanted}": ${examples(several, 8)}. Say which one, or use its key.`);
   throw new Error(`No space matches "${wanted}". Spaces you can use include ${examples(spaces, 8)}.`);
 }
 
