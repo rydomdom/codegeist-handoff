@@ -41,41 +41,16 @@ export async function getRelevantPages(accountId, sinceDays, issueKeys, baseUrl)
   }
 }
 
-/** The asking user's personal space key, if they have one. */
-async function personalSpaceKey() {
-  const res = await api.asUser().requestConfluence(route`/wiki/rest/api/user/current?expand=personalSpace`);
-  const me = await confluenceJson(res, 'current user lookup');
-  return me.personalSpace?.key ?? null;
-}
-
-/** Global spaces the user can see: [{ key, name }]. */
-async function listSpaces() {
-  const res = await api.asUser().requestConfluence(route`/wiki/rest/api/space?type=global&limit=100`);
-  const body = await confluenceJson(res, 'space list');
-  return (body.results ?? []).map((sp) => ({ key: sp.key, name: sp.name }));
-}
-
-/**
- * Turns what the user typed ("Marketing", "MAR", "marketing space") into a
- * space key, or explains which spaces exist when nothing matches.
+/*
+ * Space lookup and page creation use the v2 REST API: Atlassian blocks the
+ * older v1 space and content endpoints for Forge apps (they answer 410).
  */
-export async function resolveSpaceKey(input) {
-  const wanted = (input ?? '').trim();
-  if (!wanted) {
-    const personal = await personalSpaceKey();
-    if (personal) return personal;
-    const spaces = await listSpaces();
-    throw new Error(
-      `You don't have a personal Confluence space. Say which space to publish in, for example ${spaces
-        .slice(0, 5)
-        .map((sp) => `${sp.name} (${sp.key})`)
-        .join(', ')}.`,
-    );
-  }
-  const spaces = await listSpaces();
-  const key = matchSpace(wanted, spaces);
-  if (key) return key;
-  throw new Error(`No space matches "${wanted}". Spaces you can use include ${spaces.slice(0, 8).map((sp) => `${sp.name} (${sp.key})`).join(', ')}.`);
+
+/** All spaces of one type the user can see: [{ id, key, name, authorId }]. */
+async function listSpaces(type) {
+  const res = await api.asUser().requestConfluence(route`/wiki/api/v2/spaces?type=${type}&status=current&limit=250`);
+  const body = await confluenceJson(res, 'space list');
+  return (body.results ?? []).map((sp) => ({ id: sp.id, key: sp.key, name: sp.name, authorId: sp.authorId }));
 }
 
 /** Exact key, then exact name, then name with "space" removed, then a unique partial name. */
@@ -89,22 +64,43 @@ export function matchSpace(wanted, spaces) {
   return partial.length === 1 ? partial[0].key : null;
 }
 
+const examples = (spaces, n) => spaces.slice(0, n).map((sp) => `${sp.name} (${sp.key})`).join(', ');
+
 /**
- * Creates a page from storage-format HTML. Publishes to `spaceKey` (a space
- * key or name), or the asker's personal space when none is given. If a page with the same title
- * already exists there, adds the time so publishing twice in a day works.
+ * Turns what the user typed ("Marketing", "MAR", "marketing space") into a
+ * space, or explains which spaces exist when nothing matches. With nothing
+ * typed, uses the asker's personal space if they have one.
  */
-export async function publishPage({ title, storage, spaceKey, baseUrl }) {
-  const key = await resolveSpaceKey(spaceKey);
-  const create = async (pageTitle) =>
-    api.asUser().requestConfluence(route`/wiki/rest/api/content`, {
+export async function resolveSpace(input, askerId) {
+  const wanted = (input ?? '').trim();
+  if (!wanted) {
+    const personal = (await listSpaces('personal')).find((sp) => sp.authorId === askerId);
+    if (personal) return personal;
+    const spaces = await listSpaces('global');
+    throw new Error(`You don't have a personal Confluence space. Say which space to publish in, for example ${examples(spaces, 5)}.`);
+  }
+  const spaces = await listSpaces('global');
+  const key = matchSpace(wanted, spaces);
+  if (key) return spaces.find((sp) => sp.key === key);
+  throw new Error(`No space matches "${wanted}". Spaces you can use include ${examples(spaces, 8)}.`);
+}
+
+/**
+ * Creates a page from storage-format HTML in the space the user named (or
+ * their personal space). If a page with the same title already exists there,
+ * adds the time so publishing twice in a day works.
+ */
+export async function publishPage({ title, storage, spaceKey, askerId, baseUrl }) {
+  const space = await resolveSpace(spaceKey, askerId);
+  const create = (pageTitle) =>
+    api.asUser().requestConfluence(route`/wiki/api/v2/pages`, {
       method: 'POST',
       headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        type: 'page',
+        spaceId: space.id,
+        status: 'current',
         title: pageTitle,
-        space: { key },
-        body: { storage: { value: storage, representation: 'storage' } },
+        body: { representation: 'storage', value: storage },
       }),
     });
 
@@ -115,5 +111,6 @@ export async function publishPage({ title, storage, spaceKey, baseUrl }) {
     res = await create(`${title} ${new Date().toISOString().slice(11, 16)} UTC`);
   }
   const page = await confluenceJson(res, 'page create');
-  return { id: page.id, title: page.title, space: key, url: `${baseUrl}/wiki${page._links?.webui ?? ''}` };
+  const base = page._links?.base ?? `${baseUrl}/wiki`;
+  return { id: page.id, title: page.title, space: space.name, url: `${base}${page._links?.webui ?? ''}` };
 }

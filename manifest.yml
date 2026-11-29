@@ -122,6 +122,5 @@ permissions:
     - read:jira-user
     - search:confluence
     - read:confluence-content.summary
-    - read:confluence-user
-    - write:confluence-content
-    - read:confluence-space.summary
+    - read:space:confluence
+    - write:page:confluence

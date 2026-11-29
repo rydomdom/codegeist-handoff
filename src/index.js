@@ -81,7 +81,7 @@ async function makePack(payload) {
     .slice(0, MAX_PAGE_LOOKUPS);
   const pages = await getRelevantPages(person.accountId, days, liveKeys, baseUrl);
   const pack = buildPack({ person, issues, pages, now, sinceDays: days, askerId: me?.accountId });
-  return { pack, baseUrl };
+  return { pack, baseUrl, askerId: me?.accountId };
 }
 
 export async function buildHandoffPack(payload) {
@@ -102,6 +102,7 @@ export async function publishHandoffPage(payload) {
       title: `Handoff: ${pack.person.displayName} (${pack.generatedAt.slice(0, 10)})`,
       storage: renderStorage(pack),
       spaceKey: payload?.spaceKey,
+      askerId: result.askerId,
       baseUrl,
     });
     return { published: true, title: page.title, url: page.url, space: page.space, summary: summarize(pack) };
