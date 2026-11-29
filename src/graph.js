@@ -12,8 +12,8 @@
 import api from '@forge/api';
 import { normalizeGoalsAndProjects } from './normalize.js';
 
-export const GOALS_AND_PROJECTS_QUERY = `query handoff_goalsAndProjects($userId: ID!) {
-  atlassianUserGoalsAndProjects(userId: $userId, roles: [OWNS, CONTRIBUTES], first: 25) {
+const query = (withRoles) => `query handoff_goalsAndProjects($userId: ID!) {
+  atlassianUserGoalsAndProjects(userId: $userId, ${withRoles ? 'roles: [OWNS, CONTRIBUTES], ' : ''}first: 25) {
     edges {
       node {
         __typename
@@ -24,17 +24,30 @@ export const GOALS_AND_PROJECTS_QUERY = `query handoff_goalsAndProjects($userId:
   }
 }`;
 
+export const GOALS_AND_PROJECTS_QUERY = query(true);
+/** Without the roles filter: some sites answer "not implemented" for it. */
+export const GOALS_AND_PROJECTS_QUERY_NO_ROLES = query(false);
+
+/** { items, unavailable } where items are normalized goals/projects. */
+async function run(q, userId) {
+  const res = await api.asUser().requestTeamworkGraph(q, { userId }, 'handoff_goalsAndProjects');
+  const body = await res.json();
+  if (!res.ok || body.errors?.length) throw new Error(body.errors?.[0]?.message ?? `HTTP ${res.status}`);
+  return body.data;
+}
+
 /** { items, unavailable } where items are normalized goals/projects. */
 export async function getGoalsAndProjects(accountId) {
+  const userId = `ari:cloud:identity::user/${accountId}`;
   try {
-    const res = await api
-      .asUser()
-      .requestTeamworkGraph(GOALS_AND_PROJECTS_QUERY, { userId: `ari:cloud:identity::user/${accountId}` }, 'handoff_goalsAndProjects');
-    const body = await res.json();
-    if (!res.ok || body.errors?.length) {
-      throw new Error(body.errors?.[0]?.message ?? `HTTP ${res.status}`);
+    try {
+      return { items: normalizeGoalsAndProjects(await run(GOALS_AND_PROJECTS_QUERY, userId), accountId), unavailable: null };
+    } catch (err) {
+      if (!/not implemented|roles/i.test(err.message)) throw err;
+      console.warn(`Teamwork Graph roles filter refused (${err.message}); retrying without it, owned items only`);
+      const all = normalizeGoalsAndProjects(await run(GOALS_AND_PROJECTS_QUERY_NO_ROLES, userId), accountId);
+      return { items: all.filter((g) => g.owns), unavailable: null };
     }
-    return { items: normalizeGoalsAndProjects(body.data, accountId), unavailable: null };
   } catch (err) {
     console.warn(`Teamwork Graph goals/projects skipped: ${err.message}`);
     return { items: [], unavailable: 'Goals and projects (Teamwork Graph) could not be read.' };
