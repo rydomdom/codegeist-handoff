@@ -79,8 +79,10 @@ export function scoreIssue(issue, now) {
   let score = 0;
 
   const due = daysUntil(issue.dueDate, now);
-  if (due !== null && due < -STALE_OVERDUE_DAYS) {
-    // Months past due but still being touched: the date is wrong, not urgent.
+  // A due date more than a month gone is fiction, not urgency: it shouldn't
+  // also collect priority and "in progress" points and land in Start here.
+  const dateUntrusted = due !== null && due < -STALE_OVERDUE_DAYS;
+  if (dateUntrusted) {
     score += 1;
     reasons.push(`due date passed ${-due} days ago, needs a new date`);
   } else if (due !== null && due < 0) {
@@ -91,8 +93,9 @@ export function scoreIssue(issue, now) {
     reasons.push(due === 0 ? 'due today' : `due in ${due} day${due === 1 ? '' : 's'}`);
   }
 
+  // Blockers stay strong either way: someone has to unblock it.
   const blockers = openBlockers(issue);
-  const statusSaysBlocked = /block/i.test(issue.status ?? '');
+  const statusSaysBlocked = /\bblocked\b/i.test(issue.status ?? '');
   if (blockers.length > 0) {
     score += 4;
     const who = (b) =>
@@ -103,15 +106,16 @@ export function scoreIssue(issue, now) {
     reasons.push(`status is "${issue.status}"`);
   }
 
-  const p = PRIORITY_WEIGHT[(issue.priority ?? '').toLowerCase()] ?? 0;
-  if (p >= 2) {
-    score += p;
-    reasons.push(`${issue.priority} priority`);
-  }
-
-  if (issue.statusCategory === 'indeterminate') {
-    score += 2;
-    reasons.push('in progress');
+  if (!dateUntrusted) {
+    const p = PRIORITY_WEIGHT[(issue.priority ?? '').toLowerCase()] ?? 0;
+    if (p >= 2) {
+      score += p;
+      reasons.push(`${issue.priority} priority`);
+    }
+    if (issue.statusCategory === 'indeterminate') {
+      score += 2;
+      reasons.push('in progress');
+    }
   }
 
   const idle = daysSince(issue.updated, now);

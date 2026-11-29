@@ -75,6 +75,8 @@ const App = () => {
       { key: 'status', content: <Text>{w.status}</Text> },
       { key: 'due', content: <Text>{w.due ?? ''}</Text> },
       { key: 'why', content: <Inline space="space.050" shouldWrap>{(w.why.length ? w.why : ['routine']).map((r) => <Lozenge key={r} appearance={tone(r)} maxWidth={360}>{r}</Lozenge>)}</Inline> },
+
+      { key: 'ask', content: <Text>{w.ask ?? ''}</Text> },
     ],
   }));
 
@@ -128,7 +130,7 @@ const App = () => {
           <Stack space="space.100">
             <Heading as="h2">All open work</Heading>
             <DynamicTable
-              head={{ cells: [{ key: 'issue', content: 'Issue' }, { key: 'status', content: 'Status' }, { key: 'due', content: 'Due' }, { key: 'why', content: 'Why it matters' }] }}
+              head={{ cells: [{ key: 'issue', content: 'Issue' }, { key: 'status', content: 'Status' }, { key: 'due', content: 'Due' }, { key: 'why', content: 'Why it matters' }, { key: 'ask', content: 'Ask' }] }}
               rows={openRows}
               emptyView="No open work."
             />
@@ -142,6 +144,7 @@ const App = () => {
                   <ListItem key={s.key}><Inline space="space.050"><IssueLink item={s} /><Text>{s.summary} ({s.idleDays} days idle)</Text></Inline></ListItem>
                 ))}
               </List>
+              {pack.probablyStaleMore > 0 && <Text>and {pack.probablyStaleMore} more (all listed on the published page)</Text>}
             </SectionMessage>
           )}
 
@@ -161,7 +164,7 @@ const App = () => {
             <Stack space="space.100">
               <Heading as="h3">Who to ask</Heading>
               {pack.whoToAsk.length === 0 ? <Text>No collaborators found.</Text> : (
-                <List type="unordered">{pack.whoToAsk.map((w) => <ListItem key={w.name}><Text><Strong>{w.name}</Strong>: {w.knowsAbout.join(', ')}</Text></ListItem>)}</List>
+                <List type="unordered">{pack.whoToAsk.map((w, i) => <ListItem key={`${w.name}-${i}`}><Text><Strong>{w.name}</Strong>: {w.knowsAbout.join(', ')}</Text></ListItem>)}</List>
               )}
             </Stack>
           </Inline>

@@ -37,7 +37,8 @@ export function normalizeIssue(raw, baseUrl) {
       summary: l.inwardIssue.fields?.summary ?? '',
       statusCategory: l.inwardIssue.fields?.status?.statusCategory?.key ?? 'new',
     }));
-  const commenters = (f.comment?.comments ?? []).map((c) => person(c.author)).filter(Boolean);
+  // Skip bots (Automation for Jira, integrations): they're not people to ask.
+  const commenters = (f.comment?.comments ?? []).filter((c) => c.author?.accountType !== 'app').map((c) => person(c.author)).filter(Boolean);
   return {
     key: raw.key,
     summary: f.summary ?? '',

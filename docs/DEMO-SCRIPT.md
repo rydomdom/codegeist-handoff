@@ -33,7 +33,7 @@ Before recording: open these tabs in order.
 
 ## Scene 5: Under the hood (2:15–2:40)
 **Show:** The GitHub repo README, then `manifest.yml` briefly.
-**Caption:** "Built on Forge: a Rovo agent, actions exposed as Rovo MCP tools for any AI client, and a Jira global page. Runs on Atlassian, stores nothing, 31 automated tests."
+**Caption:** "Built on Forge: a Rovo agent, actions exposed as Rovo MCP tools for any AI client, and a Jira global page. Runs on Atlassian, stores nothing, 36 automated tests."
 
 ## Scene 6: Close (2:40–2:50)
 **Caption:** "Handoff. Nobody's work gets lost when they step away."

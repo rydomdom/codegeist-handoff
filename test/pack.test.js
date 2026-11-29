@@ -187,3 +187,19 @@ describe('real-site polish', () => {
     expect(pack.docs.some((p) => /Template|first space|Overview|Getting started/.test(p.title))).toBe(false);
   });
 });
+
+describe('ranking obeys the stale idea', () => {
+  it('keeps a Highest, in-progress ticket with a 400-day-old due date out of Start here', () => {
+    const old = issue({ key: 'OLD-9', priority: 'Highest', statusCategory: 'indeterminate', status: 'In Progress', dueDate: '2025-10-27' });
+    const pack = buildHandoffPack({ person: ana, issues: [old], pages: [], now: NOW });
+    expect(pack.needsAttention).toEqual([]);
+    expect(pack.openWork[0].reasons).toEqual(['due date passed 400 days ago, needs a new date']);
+  });
+  it('still puts it in Start here when it is also blocked', () => {
+    const old = issue({ priority: 'Highest', dueDate: '2025-10-27', blockedBy: [{ key: 'X-1', summary: 'x', statusCategory: 'new' }] });
+    expect(buildHandoffPack({ person: ana, issues: [old], pages: [], now: NOW }).needsAttention).toHaveLength(1);
+  });
+  it('does not read "Unblocked" as blocked', () => {
+    expect(scoreIssue(issue({ status: 'Unblocked' }), NOW).reasons).toEqual([]);
+  });
+});

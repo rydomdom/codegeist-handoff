@@ -42,6 +42,7 @@ export function packForAgent(pack) {
       due: r.issue.dueDate,
       url: r.issue.url,
       why: r.reasons,
+      ask: r.askFirst?.displayName ?? null,
     })),
     // The oldest few are enough to make the point in chat; the published
     // Confluence page lists all of them.
