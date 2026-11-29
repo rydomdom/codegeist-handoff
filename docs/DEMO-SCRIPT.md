@@ -1,39 +1,47 @@
-# Demo video script (target 2:45, hard limit 5:00)
+# Demo video script (about 2:45; hard limit 5:00)
 
-Recording: Mac, Cmd + Shift + 5, "Record Selected Portion" around the browser window. Browser zoom 110%, dark or light theme (pick one and keep it). Close other tabs.
-No voice needed: add the caption text below in iMovie (free) as titles, or record your voice reading it. Both are fine.
-Before recording: open these tabs in order.
-1. Rovo chat with the Handoff agent (New chat)
-2. Jira: Apps → Handoff
-3. The Marketing space in Confluence
+## Before you record
+1. **Claude refreshes the demo data that day** (moves the due dates so they're relative to the recording day, and checks every number in the captions against the live pack). Ask: "refresh the demo for recording".
+2. Mac: Chrome or Safari, browser zoom 110%, one theme (dark or light), other tabs closed.
+3. Open three tabs in this order:
+   1. Rovo chat with the **Handoff** agent (click **New chat**)
+   2. Jira → **Apps → Handoff**
+   3. The **Marketing** space in Confluence
+4. Rehearse the clicks once, without recording.
+
+## Recording
+- Press **Cmd + Shift + 5**, choose **Record Selected Portion**, and draw a box around the browser window.
+- **Captions only (default):** record without sound, then add each caption below as a title in **iMovie** (free: drag the video in, then **Titles** → **Lower Third**, and type the caption). No music.
+- **Voice (optional, easy):** in the same Cmd + Shift + 5 bar, open **Options**, choose **MacBook Microphone**, and read the caption lines aloud while you click. Speak slowly. One take is fine; if you stumble, pause, then repeat the sentence and Claude can tell you where to trim. You can still add captions on top.
+- Upload to YouTube as **Public** (the rules require public), titled `Handoff – Codegeist 2026`.
 
 ---
 
 ## Scene 1: The problem (0:00–0:20)
-**Show:** Jira, Emma Paris's assigned work (Your work, or a filter on her).
-**Caption:** "Emma leads the website relaunch. She's out from tomorrow. Her work is spread across 34 Jira tickets and a handful of Confluence pages. What does her backup pick up first?"
+**Show:** Jira, Emma Paris's assigned work (open her profile or search `assignee = "Emma Paris"`). Scroll slowly through the long list.
+**Caption:** "Emma runs the website relaunch and is out next week. Jira says she has 34 open tickets. Most of them nobody will ever do. Which ones does her backup actually need?"
 
-## Scene 2: Ask Rovo (0:20–1:05)
-**Do:** In Rovo, Handoff agent, type `Build a handoff pack for Emma Paris`, wait for the answer, scroll slowly.
-**Captions (one per beat):**
+## Scene 2: Ask Rovo (0:20–1:10)
+**Do:** In Rovo with the Handoff agent, type `Build a handoff pack for Emma Paris, she's out Dec 15 to Dec 24` *(Claude updates these dates on recording day)*. Wait for the answer and scroll slowly.
+**Captions, one per beat:**
 - "Handoff reads her Jira and Confluence as you, so it only shows what you're allowed to see."
-- Pause on Start here: "The real priorities first, each with a reason: overdue, blocked, due soon."
-- Pause on MC-71: "Blocked? It names who can unblock it: Kevin."
-- Pause on Probably stale: "26 tickets nobody has touched in months are set aside to confirm or close, instead of burying the real work."
-- Pause on Related pages: "The launch plan and redirect map that mention her tickets."
+- Pause on **Start here**: "34 tickets become a short list, each with a reason: overdue, blocked, due while she's away."
+- Pause on the blocked item: "Blocked? It names who can unblock it."
+- Pause on **Probably stale**: "26 tickets nobody has touched in months are set aside to confirm or close, not to do. Old due dates read 'needs a new date', not 'urgent'."
+- Pause on **Related pages**: "And the launch plan and redirect map that mention her tickets."
 
-## Scene 3: Publish (1:05–1:35)
-**Do:** Type `Publish it to the Marketing space`, click Confirm selected, click the page link.
+## Scene 3: Publish (1:10–1:35)
+**Do:** Type `Publish it to the Marketing space`, click **Confirm selected**, then click the page link and scroll briefly.
 **Caption:** "One step turns it into a Confluence page the whole team can use."
-**Do:** Scroll the published page briefly.
 
-## Scene 4: The Jira page (1:35–2:15)
-**Do:** Jira → Apps → Handoff. Pick Emma Paris, Last 30 days, Build handoff pack. Scroll. Type Marketing, Publish page.
-**Caption:** "Prefer a screen to a chat? The same pack lives in Jira: pick a person, review, publish."
+## Scene 4: The Jira page (1:35–1:55)
+**Do:** Jira → Apps → Handoff. Pick Emma Paris, set the away dates, click **Build handoff pack**, and scroll once over the colored labels.
+**Caption:** "Prefer a screen to a chat? The same pack lives in Jira."
 
-## Scene 5: Under the hood (2:15–2:40)
-**Show:** The GitHub repo README, then `manifest.yml` briefly.
-**Caption:** "Built on Forge: a Rovo agent, actions exposed as Rovo MCP tools for any AI client, and a Jira global page. Runs on Atlassian, stores nothing, 36 automated tests."
+## Scene 5 (optional, about 20 s): The same tools for any AI agent (1:55–2:15)
+**Do:** Show Handoff's MCP tools being used outside the Handoff agent: a custom agent in Rovo Studio with the Handoff tools added, or an external MCP client. *(Claude sets this up with you beforehand if you include it.)*
+**Caption:** "The same two tools are exposed over MCP, so any AI agent can build or publish a handoff."
 
-## Scene 6: Close (2:40–2:50)
-**Caption:** "Handoff. Nobody's work gets lost when they step away."
+## Scene 6: Close (2:15–2:30)
+**Show:** The published Confluence page, top section.
+**Caption:** "Handoff doesn't reassign work or guess a successor. It tells the person covering what matters, why, and who to ask. Built on Forge with Rovo, MCP and Teamwork Graph. Stores nothing."

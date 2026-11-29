@@ -1,6 +1,6 @@
 # Handoff
 
-**One-click handover packs for anyone going on leave, changing teams or leaving.**
+**The handover pack Jira already has the facts for: what to pick up first, what's safe to close, and who can unblock it.**
 
 When someone steps away, their work doesn't. Today the handover is a rushed doc written on the last afternoon, or nothing at all. Handoff builds it from what's already in Jira and Confluence, in seconds:
 
@@ -10,7 +10,12 @@ When someone steps away, their work doesn't. Today the handover is a rushed doc 
 - **Finished recently**, so the successor knows what's already done.
 - **Related pages:** Confluence plans, runbooks and specs that mention the person's live tickets, however old.
 - **Who to ask:** owners of blocking work first, then reporters and commenters. Never "ask yourself".
+- **Away dates (optional):** anything due while they're out joins Start here.
+- **Goals and projects** they own or contribute to, from Teamwork Graph.
+- **Honest when incomplete:** says when Confluence couldn't be read, the backlog is larger than it read, or the account is deactivated.
 - **Publish to Confluence** as a page in any space, in one step.
+
+Handoff doesn't reassign work or guess a successor. It separates the live work from the graveyard of old tickets and explains the rest.
 
 ## Three ways to use it
 
@@ -18,7 +23,7 @@ When someone steps away, their work doesn't. Today the handover is a rushed doc 
 |---|---|
 | **Rovo chat** | Pick the **Handoff** agent and ask *"Build a handoff pack for Emma Paris"*, then *"Publish it to the Marketing space."* |
 | **Jira page** | **Apps → Handoff**: choose a person and a time window, review the pack, click **Publish page**. |
-| **Any MCP client** | The `build-handoff-pack` and `publish-handoff-page` actions are exposed as Rovo MCP tools. |
+| **Any MCP client** | The `build-handoff-pack` and `publish-handoff-page` actions are exposed as Rovo MCP tools; see [`skills/handoff/SKILL.md`](skills/handoff/SKILL.md). |
 
 ## How it works
 
@@ -26,21 +31,22 @@ When someone steps away, their work doesn't. Today the handover is a rushed doc 
 - Modules: `rovo:agent`, two `action`s, `rovo:mcp`, `jira:globalPage`.
 - Every request runs **as the person asking** (`asUser()`), so a pack only ever contains issues and pages that person is allowed to see.
 - Jira: enhanced JQL search for the person's open work plus work moved to Done in the window (status-category change date, so team-managed projects without resolutions work too), and one extra search to find who owns each open blocker.
+- Teamwork Graph: the curated `atlassianUserGoalsAndProjects` query, fail-open.
 - Confluence: CQL search for pages the person edited in the window and pages that mention each live issue key; publishing uses the v2 pages API.
 - The ranking is pure, tested logic in [`src/pack.js`](src/pack.js). No data is stored and nothing leaves Atlassian.
 
-Scopes: `read:jira-work`, `read:jira-user`, `search:confluence`, `read:confluence-content.summary`, `read:space:confluence`, `write:page:confluence`.
+Scopes: `read:jira-work`, `read:jira-user`, `search:confluence`, `read:confluence-content.summary`, `read:space:confluence`, `write:page:confluence`, `read:graph:user:atlassian`, `read:graph:goal:atlassian`, `read:graph:project:atlassian`.
 
 ## Development
 
 ```bash
 npm install
-npm test                 # 36 tests, including a real (anonymized) Jira response
+npm test                 # 47 tests, including a real (anonymized) Jira response
 forge deploy -e development
 forge install --site <your-site>.atlassian.net --product jira -e development
 ```
 
-`scripts/seed-demo.py` creates the demo story (a website relaunch with overdue, blocked, finished and stale work, plus two Confluence pages) in any project.
+`scripts/seed-demo.py` creates the demo story in any project: a website relaunch with overdue, blocked and finished work, plus two Confluence pages. Run it with `--refresh` to move its due dates relative to today.
 
 ## License
 
