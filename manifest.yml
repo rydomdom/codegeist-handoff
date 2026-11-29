@@ -22,8 +22,8 @@ modules:
 
         3. The rest of the open work, briefly, keys as links.
 
-        4. "Probably stale": the items returned, then "and N more" using
-        probablyStaleTotal. Suggest confirming with the team, then closing or
+        4. "Probably stale": the items returned, then "and N more" where N is
+        probablyStaleMore (skip it when 0). Suggest confirming with the team, then closing or
         re-planning them.
 
         5. What was finished recently, then related Confluence pages as links,
@@ -100,11 +100,23 @@ modules:
       tools:
         - build-handoff-pack
         - publish-handoff-page
+  jira:globalPage:
+    - key: handoff-page
+      title: Handoff
+      resource: main
+      render: native
+      resolver:
+        function: page-resolver
   function:
+    - key: page-resolver
+      handler: resolvers.handler
     - key: build-handoff-pack-fn
       handler: index.buildHandoffPack
     - key: publish-handoff-page-fn
       handler: index.publishHandoffPage
+resources:
+  - key: main
+    path: src/frontend/index.jsx
 app:
   runtime:
     name: nodejs24.x

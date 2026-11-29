@@ -89,3 +89,10 @@ export async function withBlockerOwners(issues) {
   }
   return attachBlockerOwners(issues, owners);
 }
+
+/** A person by account ID (from a user picker), or null. */
+export async function getPersonById(accountId) {
+  const res = await api.asUser().requestJira(route`/rest/api/3/user?accountId=${accountId}`);
+  if (res.status === 404) return null;
+  return person(await jiraJson(res, 'user lookup'));
+}

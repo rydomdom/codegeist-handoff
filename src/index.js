@@ -6,7 +6,7 @@
  */
 import { buildHandoffPack as buildPack, isStale, renderStorage, summarize } from './pack.js';
 import { getRelevantPages, publishPage } from './confluence.js';
-import { findPerson, getBaseUrl, getIssuesFor, getMyself, withBlockerOwners } from './jira.js';
+import { findPerson, getBaseUrl, getIssuesFor, getMyself, getPersonById, withBlockerOwners } from './jira.js';
 
 const DEFAULT_DAYS = 30;
 const MAX_DAYS = 180;
@@ -47,6 +47,7 @@ export function packForAgent(pack) {
     // Confluence page lists all of them.
     probablyStale: pack.stale.slice(0, STALE_SHOWN).map((s) => ({ key: s.issue.key, summary: s.issue.summary, url: s.issue.url, idleDays: s.idleDays })),
     probablyStaleTotal: pack.stale.length,
+    probablyStaleMore: Math.max(0, pack.stale.length - STALE_SHOWN),
     finishedRecently: pack.recentlyDone.map((i) => ({ key: i.key, summary: i.summary, url: i.url })),
     relatedPages: pack.docs.map((p) => ({ title: p.title, url: p.url, space: p.space, mentions: p.mentions ?? [], editedByThem: Boolean(p.editedByPerson) })),
     whoToAsk: pack.contacts.map((c) => ({ name: c.person.displayName, knowsAbout: c.items })),
@@ -54,19 +55,15 @@ export function packForAgent(pack) {
 }
 
 /**
- * Rovo action + MCP tool: build a handoff pack for a person (or for the
- * person asking, when no name is given).
- */
-/**
- * Shared by both actions: resolves the person, reads Jira and Confluence as
+ * Shared by the Rovo actions and the Jira page: resolves the person, reads Jira and Confluence as
  * the asking user, and builds the pack. Returns { error } for bad input.
  */
-async function makePack(payload) {
+export async function makePack(payload) {
   const days = windowDays(payload?.days);
   const who = (payload?.person ?? '').trim();
 
   const me = await getMyself();
-  const person = who ? await findPerson(who) : me;
+  const person = payload?.accountId ? await getPersonById(payload.accountId) : who ? await findPerson(who) : me;
   if (!person) {
     return { error: `I couldn't find anyone matching "${who}". Try their full name or email address.` };
   }
@@ -93,16 +90,24 @@ export async function buildHandoffPack(payload) {
  * Rovo action + MCP tool: build the pack and publish it as a Confluence page,
  * in the given space or the asker's personal space.
  */
+/**
+ * Rovo action + MCP tool: build a handoff pack for a person (or for the
+ * person asking, when no name is given).
+ */
 export async function publishHandoffPage(payload) {
   const result = await makePack(payload);
   if (result.error) return result;
-  const { pack, baseUrl } = result;
+  return publishPack(result, payload?.spaceKey);
+}
+
+/** Publishes an already-built pack; shared with the Jira page. */
+export async function publishPack({ pack, baseUrl, askerId }, spaceKey) {
   try {
     const page = await publishPage({
       title: `Handoff: ${pack.person.displayName} (${pack.generatedAt.slice(0, 10)})`,
       storage: renderStorage(pack),
-      spaceKey: payload?.spaceKey,
-      askerId: result.askerId,
+      spaceKey,
+      askerId,
       baseUrl,
     });
     return { published: true, title: page.title, url: page.url, space: page.space, summary: summarize(pack) };
