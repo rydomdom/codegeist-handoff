@@ -195,7 +195,7 @@ export function normalizeAway(away) {
  * The whole pack. `since` bounds "recent" activity; `now` is injected so the
  * output is reproducible in tests and in the demo.
  */
-export function buildHandoffPack({ person, issues, pages, now = new Date(), sinceDays = 30, askerId = null, away = null, timeZone, notes = [] }) {
+export function buildHandoffPack({ person, issues, pages, now = new Date(), sinceDays = 30, askerId = null, away = null, timeZone, notes = [], goals = [] }) {
   away = normalizeAway(away);
   const exclude = [person.accountId, askerId].filter(Boolean);
   const open = issues.filter((i) => i.statusCategory !== 'done' && i.assignee?.accountId === person.accountId);
@@ -259,6 +259,7 @@ export function buildHandoffPack({ person, issues, pages, now = new Date(), sinc
     recentlyDone,
     docs,
     contacts,
+    goals,
   };
 }
 
@@ -273,6 +274,8 @@ export function summarize(pack) {
   if (counts.stale > 0) parts.push(`${counts.stale} look${counts.stale === 1 ? 's' : ''} stale (untouched for ${STALE_IDLE_DAYS}+ days)`);
   parts.push(`${counts.recentlyDone} finished in the last ${pack.sinceDays} days`);
   parts.push(`${counts.docs} related Confluence page${counts.docs === 1 ? '' : 's'}`);
+  const owned = (pack.goals ?? []).filter((g) => g.owns).length;
+  if (owned > 0) parts.push(`owns ${owned} active goal${owned === 1 ? '' : 's'} or project${owned === 1 ? '' : 's'}`);
   const top = pack.needsAttention[0];
   const lead = top ? ` Start with ${top.issue.key} (${top.reasons.join(', ')}).` : '';
   const away = pack.away
@@ -330,6 +333,12 @@ export function renderStorage(pack) {
   else {
     const why = (p) => [p.mentions?.length ? `mentions ${p.mentions.join(', ')}` : null, p.editedByPerson ? 'recently edited by them' : null].filter(Boolean).join('; ');
     out.push(`<ul>${pack.docs.map((p) => `<li>${link(p.url, p.title)}${p.space ? ` (${esc(p.space)})` : ''}${why(p) ? `: ${esc(why(p))}` : ''}</li>`).join('')}</ul>`);
+  }
+
+  if (pack.goals?.length) {
+    out.push('<h2>Goals and projects</h2>');
+    out.push('<p>From Teamwork Graph. Owned items need someone to drive them while they are away.</p>');
+    out.push(`<ul>${pack.goals.map((g) => `<li>${link(g.url, g.name)} (${g.kind}${g.owns ? ', owner' : ', contributor'}${g.due ? `, due ${esc(g.due)}` : ''})</li>`).join('')}</ul>`);
   }
 
   out.push('<h2>Who to ask</h2>');

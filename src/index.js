@@ -6,6 +6,7 @@
  */
 import { buildHandoffPack as buildPack, isStale, normalizeAway, renderStorage, summarize } from './pack.js';
 import { getRelevantPages, publishPage } from './confluence.js';
+import { getGoalsAndProjects } from './graph.js';
 import { ISSUE_LIMIT, findPerson, getBaseUrl, getIssuesFor, getMyself, getPersonById, withBlockerOwners } from './jira.js';
 
 const DEFAULT_DAYS = 30;
@@ -53,6 +54,7 @@ export function packForAgent(pack) {
     probablyStaleMore: Math.max(0, pack.stale.length - STALE_SHOWN),
     finishedRecently: pack.recentlyDone.map((i) => ({ key: i.key, summary: i.summary, url: i.url })),
     relatedPages: pack.docs.map((p) => ({ title: p.title, url: p.url, space: p.space, mentions: p.mentions ?? [], editedByThem: Boolean(p.editedByPerson) })),
+    goalsAndProjects: pack.goals,
     whoToAsk: pack.contacts.map((c) => ({ name: c.person.displayName, knowsAbout: c.items })),
   };
 }
@@ -105,14 +107,18 @@ async function makePackUnsafe(payload) {
     .filter((i) => i.statusCategory !== 'done' && i.assignee?.accountId === person.accountId && !isStale(i, now, timeZone))
     .map((i) => i.key)
     .slice(0, MAX_PAGE_LOOKUPS);
-  const { pages, unavailable } = await getRelevantPages(person.accountId, days, liveKeys, baseUrl);
+  const [{ pages, unavailable }, graph] = await Promise.all([
+    getRelevantPages(person.accountId, days, liveKeys, baseUrl),
+    getGoalsAndProjects(person.accountId),
+  ]);
 
   const notes = [];
   if (person.deactivated) notes.push(`${person.displayName}'s account is deactivated, so nobody is watching this work.`);
   if (truncated) notes.push(`Showing the ${ISSUE_LIMIT} most recently updated issues; there are more.`);
   if (unavailable) notes.push(unavailable);
+  if (graph.unavailable) notes.push(graph.unavailable);
 
-  const pack = buildPack({ person, issues, pages, now, sinceDays: days, askerId: me?.accountId, away, timeZone, notes });
+  const pack = buildPack({ person, issues, pages, now, sinceDays: days, askerId: me?.accountId, away, timeZone, notes, goals: graph.items });
   return { pack, baseUrl, askerId: me?.accountId };
 }
 

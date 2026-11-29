@@ -152,3 +152,28 @@ export function choosePerson(query, users) {
   if (pool.length > 1) return { candidates: pool.slice(0, 6).map(label) };
   return { person: null };
 }
+
+/**
+ * Teamwork Graph goals/projects response -> [{ kind, key, name, url, owns,
+ * due }], live ones only (not archived, not done), owned ones first.
+ */
+export function normalizeGoalsAndProjects(data, accountId) {
+  const edges = data?.atlassianUserGoalsAndProjects?.edges ?? [];
+  const items = [];
+  const seen = new Set();
+  for (const { node } of edges) {
+    if (!node?.id || seen.has(node.id) || node.archived) continue;
+    if (/^(DONE|CANCELLED|ARCHIVED|COMPLETED)$/i.test(node.state ?? '')) continue;
+    seen.add(node.id);
+    items.push({
+      kind: node.__typename === 'AtlassianGoal' ? 'goal' : 'project',
+      key: node.key ?? null,
+      name: node.name ?? 'Untitled',
+      url: node.url ?? null,
+      // Owner ids are identity ARIs (ari:cloud:identity::user/<accountId>).
+      owns: node.owner?.id === accountId || String(node.owner?.id ?? '').endsWith(`/${accountId}`),
+      due: node.dueDateEndedAt ? String(node.dueDateEndedAt).slice(0, 10) : null,
+    });
+  }
+  return items.sort((a, b) => Number(b.owns) - Number(a.owns) || a.name.localeCompare(b.name));
+}

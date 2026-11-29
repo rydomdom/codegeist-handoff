@@ -177,6 +177,12 @@ const App = () => {
                 <List type="unordered">{pack.relatedPages.map((p) => <ListItem key={p.url}><Inline space="space.050"><Link href={p.url} openNewTab>{p.title}</Link>{p.mentions.length > 0 && <Text>({p.mentions.join(', ')})</Text>}</Inline></ListItem>)}</List>
               )}
             </Stack>
+            {pack.goalsAndProjects?.length > 0 && (
+              <Stack space="space.100">
+                <Heading as="h3">Goals and projects</Heading>
+                <List type="unordered">{pack.goalsAndProjects.map((g) => <ListItem key={g.url ?? g.name}><Inline space="space.050">{g.url ? <Link href={g.url} openNewTab>{g.name}</Link> : <Text>{g.name}</Text>}<Lozenge appearance={g.owns ? 'inprogress' : 'default'}>{g.owns ? `${g.kind}, owner` : g.kind}</Lozenge></Inline></ListItem>)}</List>
+              </Stack>
+            )}
             <Stack space="space.100">
               <Heading as="h3">Who to ask</Heading>
               {pack.whoToAsk.length === 0 ? <Text>No collaborators found.</Text> : (

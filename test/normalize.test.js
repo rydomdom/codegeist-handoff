@@ -172,3 +172,21 @@ describe('choosing a person from a typed name', () => {
     expect(choosePerson('Nobody', [])).toEqual({ person: null });
   });
 });
+
+import { normalizeGoalsAndProjects } from '../src/normalize.js';
+
+describe('Teamwork Graph goals and projects', () => {
+  it('keeps live items, owned first, and drops archived or finished ones', () => {
+    const data = { atlassianUserGoalsAndProjects: { edges: [
+      { node: { __typename: 'AtlassianProject', id: 'p1', name: 'Blog revamp', url: 'u1', state: 'ON_TRACK', owner: { id: 'ari:cloud:identity::user/other' } } },
+      { node: { __typename: 'AtlassianGoal', id: 'g1', name: 'Grow signups 20%', url: 'u2', dueDateEndedAt: '2026-12-31T00:00:00Z', owner: { id: 'ari:cloud:identity::user/me' } } },
+      { node: { __typename: 'AtlassianProject', id: 'p2', name: 'Old launch', state: 'DONE', owner: { id: 'ari:cloud:identity::user/me' } } },
+      { node: { __typename: 'AtlassianGoal', id: 'g2', name: 'Archived goal', archived: true, owner: { id: 'ari:cloud:identity::user/me' } } },
+    ] } };
+    expect(normalizeGoalsAndProjects(data, 'me')).toEqual([
+      { kind: 'goal', key: null, name: 'Grow signups 20%', url: 'u2', owns: true, due: '2026-12-31' },
+      { kind: 'project', key: null, name: 'Blog revamp', url: 'u1', owns: false, due: null },
+    ]);
+    expect(normalizeGoalsAndProjects(null, 'me')).toEqual([]);
+  });
+});

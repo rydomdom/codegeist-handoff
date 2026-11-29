@@ -35,7 +35,10 @@ modules:
         5. What was finished recently, then related Confluence pages as links,
         each with the issue keys it mentions.
 
-        6. Who to ask, and what each person knows about.
+        6. Goals and projects they own (goalsAndProjects), if any: these need
+        someone to drive them while they're away.
+
+        7. Who to ask, and what each person knows about.
 
         Finish by offering to publish the pack as a Confluence page.
 
@@ -170,3 +173,6 @@ permissions:
     - read:confluence-content.summary
     - read:space:confluence
     - write:page:confluence
+    - read:graph:user:atlassian
+    - read:graph:goal:atlassian
+    - read:graph:project:atlassian
