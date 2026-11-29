@@ -62,10 +62,6 @@ export function packForAgent(pack) {
   };
 }
 
-/**
- * Shared by the Rovo actions and the Jira page: resolves the person, reads Jira and Confluence as
- * the asking user, and builds the pack. Returns { error } for bad input.
- */
 /** Turns an unexpected failure into the { error } shape every caller already handles. */
 async function safely(what, fn) {
   try {
@@ -76,6 +72,11 @@ async function safely(what, fn) {
   }
 }
 
+/**
+ * Shared by the Rovo actions and the Jira page: resolves the person, reads
+ * Jira, Confluence and Teamwork Graph as the asking user, and builds the pack.
+ * Returns { error } for bad input or unexpected failures, never throws.
+ */
 export async function makePack(payload) {
   return safely('build the pack', () => makePackUnsafe(payload));
 }
@@ -131,6 +132,7 @@ async function makePackUnsafe(payload) {
   return { pack, baseUrl, askerId: me?.accountId };
 }
 
+/** Rovo action + MCP tool: build a handoff pack (for the asker when no person is given). */
 export async function buildHandoffPack(payload) {
   const result = await makePack(payload);
   return result.error ? result : packForAgent(result.pack);
@@ -139,10 +141,6 @@ export async function buildHandoffPack(payload) {
 /**
  * Rovo action + MCP tool: build the pack and publish it as a Confluence page,
  * in the given space or the asker's personal space.
- */
-/**
- * Rovo action + MCP tool: build a handoff pack for a person (or for the
- * person asking, when no name is given).
  */
 export async function publishHandoffPage(payload) {
   const result = await makePack(payload);

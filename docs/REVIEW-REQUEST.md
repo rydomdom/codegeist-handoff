@@ -1,4 +1,4 @@
-# Review request, round 2: Handoff (Codegeist 2026)
+# Review request, round 3: full pre-release review of Handoff (Codegeist 2026)
 
 **Review only.** Do not edit files, create branches, pull requests, issues or repositories, or push. Put everything in your reply. Claude Code is the only builder on this repository.
 
@@ -6,28 +6,28 @@ Repository: https://github.com/rydomdom/codegeist-handoff
 Contest: https://codegeist2026.devpost.com (rules: /rules). Deadline Dec 22, 2026, 12:00 PM Pacific. Judging Jan 5 to Feb 3, 2027.
 Entering: Apps for Business Teams, plus the Rovo agent, MCP and Teamwork Graph bonuses.
 
-## What changed since your first review (commits after de4df5c)
-Your first review's ten-evening list, and what was done:
-1. **Ranking fix:** a due date more than 30 days past scores +1 ("needs a new date") and gets no priority or in-progress points; blockers still score. `\bblocked\b` regex. Tests added. (`src/pack.js` `scoreIssue`)
-2. **Jira page parity:** Ask column, "and N more" under stale items, unique list keys. (`src/frontend/index.jsx`)
-3. **Away dates:** optional `awayFrom`/`awayUntil` (YYYY-MM-DD) on both actions and date pickers on the page. Items due in the window score +4 with the reason "due Dec 15, while they're away", and the summary counts them. No storage, no trigger.
-4. **Honest partial reads:** `getIssuesFor` returns `truncated`; Confluence searches use `allSettled` and return `unavailable`; a deactivated person adds a note; notes appear in the summary, agent payload, Jira page and published page.
-5. **Person resolution:** `choosePerson` in `src/normalize.js` asks when several people match, allows a deactivated exact match, prefers active people for partial names. Bot comment authors (`accountType === 'app'`) are skipped.
-6. **Seed/script:** `scripts/seed-demo.py --refresh` moves demo due dates relative to today. (Stale tickets can't be seeded: Jira sets `updated` itself. The video is recorded on the Codegeist demo site, which has 26 genuinely stale tickets for the demo person.) `docs/DEMO-SCRIPT.md` rewritten: no manifest tour, optional MCP scene, captions with optional voice.
-7. **Devpost pass:** `docs/SUBMISSION.md` rewritten: new tagline, opens with the before/after, states the difference, blunt testing paragraph, one-line "What's next", test count fixed.
-8. **Teamwork Graph:** `src/graph.js` calls the curated `atlassianUserGoalsAndProjects` (roles OWNS, CONTRIBUTES, first 25) via `api.asUser().requestTeamworkGraph`. The query was validated with graphql-js against the live TWG SDL. Fail-open: an error adds a note, an empty result adds nothing. Scopes `read:graph:user|goal|project:atlassian`. Owner comparison uses the identity ARI suffix. **Not yet confirmed returning data on a live site.**
-9. **skill.md:** `skills/handoff/SKILL.md`, plus the output contract in the action description.
-10. **Blocker-owner retry:** recursive split on failure.
+This is the last review before the production release that judges will install. Please review **the whole repository**, not just recent changes.
 
-Also: calendar-day due-date comparison in the asker's Jira time zone; "More than one space matches"; `app.rovo` metadata (required from Jan 5 for `rovo:mcp`); unexpected errors return `{ error }`. 47 tests.
+## Confirmed live (human-tested on Atlassian's Codegeist demo site)
+- Rovo agent: build and publish (after the fix to Confluence v2).
+- Jira page: build with away dates, publish to a space.
+- Teamwork Graph: the roles-filtered query returns "In evaluation not implemented yet" on that site; the unfiltered fallback returned 24 owned goals and projects, and owner ids are `ari:cloud:identity::user/<accountId>`, so ownership matching works.
+- Install from the judges' installation link on a second site (Jira and Confluence), on an earlier version.
 
-## What I'd like from you
-1. **Re-score the five criteria** (1–10) with the single change that would most raise each.
-2. **Check the new code for bugs:** `src/pack.js` (`scoreIssue`, away logic, `daysUntil`/`todayIn`, `summarize`), `src/normalize.js` (`choosePerson`, `normalizeGoalsAndProjects`), `src/graph.js`, `src/jira.js` (`ownersOf` recursion, `getIssuesFor` truncation), `src/confluence.js` (`getRelevantPages`, `resolveSpace`), `src/index.js` (`makePackUnsafe`), `src/frontend/index.jsx` (DatePicker usage, UI Kit components).
-3. **Teamwork Graph:** is the query and scope set right? Does the identity ARI comparison match what `AtlassianGoal.owner.id` returns? Any risk adding these scopes poses to the judge install?
-4. **Away-date edge cases:** a due date before `awayFrom` but after today; single-day away; away dates in the past.
-5. **Demo script and write-up (`docs/DEMO-SCRIPT.md`, `docs/SUBMISSION.md`):** anything still overclaimed, unclear, or contradicted by what the app does?
-6. **Anything that could fail during judging** (Jan 5 to Feb 3), for example Preview API changes, deprecations, or rule details.
-7. **Is there anything left that's worth doing before Dec 18,** ranked by points per hour?
+## Changed since round 2 (commit 5bd1bce)
+- Away dates in the past are ignored, with a note. Goals are capped at 10 in chat and on the page, plus "and N more".
+- Teamwork Graph reads up to 4 pages (25 each) via `after`/`pageInfo`, because the unfiltered fallback includes viewed or favorited items and owned ones may be past page one. Queries were validated against the live SDL.
+- Account ids are validated before going into JQL (`assertAccountId`).
+- Publish errors on the Jira page show next to the Publish button.
+- PRIVACY.md lists Teamwork Graph data; MIT LICENSE added; doc comments cleaned up. 50 tests.
+
+## Please check
+1. **Correctness across all of `src/`:** any bug, unhandled edge case, or mismatch between what the code does and what README/SUBMISSION/PRIVACY say.
+2. **Release risk:** anything in `manifest.yml` (scopes, modules, `app.rovo`, compatibility, action descriptions within limits) that could block a deploy, break the judge install, or fail during judging. The production release will be a major version (new Teamwork Graph scopes).
+3. **Security and privacy:** asUser everywhere? Any data that leaves Atlassian, gets stored, or is logged inappropriately? HTML escaping in the published page? Anything an MCP client could misuse via `publish-handoff-page`?
+4. **Performance:** worst-case number of API calls per pack and whether any path could hit Forge's function timeout (Rovo actions in particular).
+5. **Judge experience:** following `docs/SUBMISSION.md` testing instructions on a fresh site, what would a judge see, and what could confuse them?
+6. **Final scores** (1–10) for the five criteria, and anything that would still be worth doing before Dec 18, ranked by points per hour. Mark anything risky.
+7. **Files that shouldn't be public** in the repo at submission time.
 
 Cite sources for claims about Atlassian APIs or rules.

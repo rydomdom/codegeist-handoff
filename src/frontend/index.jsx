@@ -50,12 +50,14 @@ const App = () => {
   const [spaceKey, setSpaceKey] = useState('');
   const [published, setPublished] = useState(null);
   const [publishing, setPublishing] = useState(false);
+  const [publishError, setPublishError] = useState(null);
 
   const build = async () => {
     setLoading(true);
     setError(null);
     setPack(null);
     setPublished(null);
+    setPublishError(null);
     const result = await invoke('buildPack', { accountId, days: days.value, awayFrom, awayUntil }).catch((err) => ({ error: `Something went wrong: ${err.message}` }));
     setLoading(false);
     if (result.error) setError(result.error);
@@ -64,10 +66,11 @@ const App = () => {
 
   const publish = async () => {
     setPublishing(true);
-    setError(null);
+    setPublishError(null);
+    setPublished(null);
     const result = await invoke('publish', { accountId, days: days.value, awayFrom, awayUntil, spaceKey }).catch((err) => ({ error: `Something went wrong: ${err.message}` }));
     setPublishing(false);
-    if (result.error) setError(result.error);
+    if (result.error) setPublishError(result.error);
     else setPublished(result);
   };
 
@@ -202,6 +205,7 @@ const App = () => {
               <Button appearance="primary" onClick={publish} isDisabled={publishing}>{publishing ? 'Publishing…' : 'Publish page'}</Button>
             </Inline>
             <Text>Publishing reads Jira and Confluence again, so the page reflects any changes since you built the pack.</Text>
+            {publishError && <SectionMessage appearance="error"><Text>{publishError}</Text></SectionMessage>}
             {published && (
               <SectionMessage appearance="success" title="Published">
                 <Text>Created <Link href={published.url} openNewTab>{published.title}</Link> in {published.space}.</Text>

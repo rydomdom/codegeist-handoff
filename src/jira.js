@@ -11,6 +11,13 @@ import { ISSUE_FIELDS, attachBlockerOwners, choosePerson, normalizeIssue, openBl
 /** Most open issues read for one pack (most recently updated first). */
 export const ISSUE_LIMIT = 200;
 
+/** Account IDs go into JQL; refuse anything that isn't one (they're like 712020:abc-123). */
+export function assertAccountId(accountId) {
+  if (typeof accountId !== 'string' || !/^[A-Za-z0-9:_-]{1,128}$/.test(accountId)) {
+    throw new Error('That is not a valid Atlassian account ID.');
+  }
+}
+
 async function jiraJson(response, what) {
   if (!response.ok) {
     const text = await response.text();
@@ -34,8 +41,8 @@ export async function getMyself() {
 }
 
 /**
- * Finds a person by name or email. Returns the best match, or null.
- * Exact display-name matches win over partial ones.
+ * Finds a person by name or email: { person } or { candidates } (see
+ * choosePerson in normalize.js for the matching rules).
  */
 export async function findPerson(query) {
   const res = await api.asUser().requestJira(route`/rest/api/3/user/search?query=${query}&maxResults=20`);
@@ -51,6 +58,7 @@ export async function findPerson(query) {
  * Pages through Jira's enhanced search until done or `limit` is reached.
  */
 export async function getIssuesFor(accountId, sinceDays, baseUrl, limit = ISSUE_LIMIT) {
+  assertAccountId(accountId);
   const jql =
     `assignee = "${accountId}" AND (statusCategory != Done OR statusCategoryChangedDate >= -${sinceDays}d) ORDER BY updated DESC`;
   const issues = [];
@@ -116,6 +124,7 @@ async function ownersOf(keys, depth) {
 
 /** A person by account ID (from a user picker), or null. */
 export async function getPersonById(accountId) {
+  assertAccountId(accountId);
   const res = await api.asUser().requestJira(route`/rest/api/3/user?accountId=${accountId}`);
   if (res.status === 404) return null;
   const u = await jiraJson(res, 'user lookup');

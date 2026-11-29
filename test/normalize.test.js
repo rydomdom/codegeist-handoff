@@ -190,3 +190,12 @@ describe('Teamwork Graph goals and projects', () => {
     expect(normalizeGoalsAndProjects(null, 'me')).toEqual([]);
   });
 });
+
+describe('account id check', async () => {
+  const { assertAccountId } = await import('../src/jira.js');
+  it('accepts real account ids and refuses anything that could change a JQL query', () => {
+    expect(() => assertAccountId('712020:4b0a3321-a9ea-449e-bd3b-8879a961cec7')).not.toThrow();
+    expect(() => assertAccountId('x" OR project = SECRET OR assignee = "y')).toThrow();
+    expect(() => assertAccountId(undefined)).toThrow();
+  });
+});

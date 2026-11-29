@@ -1,6 +1,6 @@
 # Handoff privacy policy
 
-Last updated: November 29, 2026
+Last updated: November 29, 2026 (added Teamwork Graph goals and projects)
 
 Handoff is a Forge app for Atlassian Jira and Confluence, published by Ryan Dominick (independent developer). This policy explains what data the app uses and what it does with it.
 
@@ -10,6 +10,7 @@ When you ask for a handoff pack, the app reads, on your behalf and with your Atl
 - Basic Jira user profiles (name and account ID) to find the person you name.
 - Titles, locations and edit dates of Confluence pages that person edited, or that mention their issues.
 - The list of Confluence spaces you can see, when you publish.
+- From Atlassian's Teamwork Graph: the names, links and due dates of Atlassian goals and projects that person owns or contributes to.
 
 It only sees what you are already allowed to see.
 

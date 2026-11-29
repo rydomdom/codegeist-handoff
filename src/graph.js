@@ -12,8 +12,8 @@
 import api from '@forge/api';
 import { normalizeGoalsAndProjects } from './normalize.js';
 
-const query = (withRoles) => `query handoff_goalsAndProjects($userId: ID!) {
-  atlassianUserGoalsAndProjects(userId: $userId, ${withRoles ? 'roles: [OWNS, CONTRIBUTES], ' : ''}first: 25) {
+const query = (withRoles) => `query handoff_goalsAndProjects($userId: ID!, $after: String) {
+  atlassianUserGoalsAndProjects(userId: $userId, ${withRoles ? 'roles: [OWNS, CONTRIBUTES], ' : ''}first: 25, after: $after) {
     edges {
       node {
         __typename
@@ -21,6 +21,7 @@ const query = (withRoles) => `query handoff_goalsAndProjects($userId: ID!) {
         ... on AtlassianProject { id key name url archived dueDateEndedAt state owner { id } }
       }
     }
+    pageInfo { hasNextPage endCursor }
   }
 }`;
 
@@ -28,12 +29,27 @@ export const GOALS_AND_PROJECTS_QUERY = query(true);
 /** Without the roles filter: some sites answer "not implemented" for it. */
 export const GOALS_AND_PROJECTS_QUERY_NO_ROLES = query(false);
 
-/** { items, unavailable } where items are normalized goals/projects. */
+/** Curated queries return at most 25 rows a page; read a few pages at most. */
+const MAX_PAGES = 4;
+
+/**
+ * Runs the query, following pages, and returns { atlassianUserGoalsAndProjects:
+ * { edges } } with all edges read. Without the roles filter the results also
+ * include goals someone merely viewed, so owned ones may sit past page one.
+ */
 async function run(q, userId) {
-  const res = await api.asUser().requestTeamworkGraph(q, { userId }, 'handoff_goalsAndProjects');
-  const body = await res.json();
-  if (!res.ok || body.errors?.length) throw new Error(body.errors?.[0]?.message ?? `HTTP ${res.status}`);
-  return body.data;
+  const edges = [];
+  let after = null;
+  for (let page = 0; page < MAX_PAGES; page += 1) {
+    const res = await api.asUser().requestTeamworkGraph(q, { userId, after }, 'handoff_goalsAndProjects');
+    const body = await res.json();
+    if (!res.ok || body.errors?.length) throw new Error(body.errors?.[0]?.message ?? `HTTP ${res.status}`);
+    const conn = body.data?.atlassianUserGoalsAndProjects;
+    edges.push(...(conn?.edges ?? []));
+    if (!conn?.pageInfo?.hasNextPage || !conn.pageInfo.endCursor) break;
+    after = conn.pageInfo.endCursor;
+  }
+  return { atlassianUserGoalsAndProjects: { edges } };
 }
 
 /** { items, unavailable } where items are normalized goals/projects. */

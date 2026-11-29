@@ -41,7 +41,7 @@ Scopes: `read:jira-work`, `read:jira-user`, `search:confluence`, `read:confluenc
 
 ```bash
 npm install
-npm test                 # 49 tests, including a real (anonymized) Jira response
+npm test                 # 50 tests, including a real (anonymized) Jira response
 forge deploy -e development
 forge install --site <your-site>.atlassian.net --product jira -e development
 ```
