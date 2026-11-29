@@ -76,12 +76,20 @@ export async function getIssuesFor(accountId, sinceDays, baseUrl, limit = 200) {
 export async function withBlockerOwners(issues) {
   const keys = openBlockerKeys(issues).slice(0, 100);
   if (keys.length === 0) return issues;
-  const res = await api.asUser().requestJira(route`/rest/api/3/search/jql`, {
-    method: 'POST',
-    headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-    body: JSON.stringify({ jql: `key in (${keys.join(',')})`, fields: ['assignee'], maxResults: keys.length }),
-  });
-  const page = await jiraJson(res, 'blocker lookup');
+  let page;
+  try {
+    const res = await api.asUser().requestJira(route`/rest/api/3/search/jql`, {
+      method: 'POST',
+      headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ jql: `key in (${keys.join(',')})`, fields: ['assignee'], maxResults: keys.length }),
+    });
+    page = await jiraJson(res, 'blocker lookup');
+  } catch (err) {
+    // A blocker in a project the viewer can't see makes JQL reject the whole
+    // query. Owners are a nice-to-have: keep the pack, skip the names.
+    console.warn(`Skipping blocker owners: ${err.message}`);
+    return issues;
+  }
   const owners = {};
   for (const raw of page.issues ?? []) {
     const owner = person(raw.fields?.assignee);

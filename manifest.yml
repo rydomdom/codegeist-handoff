@@ -118,6 +118,14 @@ resources:
   - key: main
     path: src/frontend/index.jsx
 app:
+  # Required for apps with rovo:mcp from Jan 5, 2027 (helps agents discover the tools).
+  rovo:
+    tag: handoff
+    description: Handover packs from a person's Jira work and Confluence pages, published to Confluence
+    keywords:
+      - handoff
+      - handover
+      - out-of-office
   runtime:
     name: nodejs24.x
     memoryMB: 256

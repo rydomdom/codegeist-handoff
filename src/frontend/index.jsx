@@ -53,7 +53,7 @@ const App = () => {
     setError(null);
     setPack(null);
     setPublished(null);
-    const result = await invoke('buildPack', { accountId, days: days.value });
+    const result = await invoke('buildPack', { accountId, days: days.value }).catch((err) => ({ error: `Something went wrong: ${err.message}` }));
     setLoading(false);
     if (result.error) setError(result.error);
     else setPack(result);
@@ -62,7 +62,7 @@ const App = () => {
   const publish = async () => {
     setPublishing(true);
     setError(null);
-    const result = await invoke('publish', { accountId, days: days.value, spaceKey });
+    const result = await invoke('publish', { accountId, days: days.value, spaceKey }).catch((err) => ({ error: `Something went wrong: ${err.message}` }));
     setPublishing(false);
     if (result.error) setError(result.error);
     else setPublished(result);

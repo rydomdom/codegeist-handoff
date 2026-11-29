@@ -58,7 +58,21 @@ export function packForAgent(pack) {
  * Shared by the Rovo actions and the Jira page: resolves the person, reads Jira and Confluence as
  * the asking user, and builds the pack. Returns { error } for bad input.
  */
+/** Turns an unexpected failure into the { error } shape every caller already handles. */
+async function safely(what, fn) {
+  try {
+    return await fn();
+  } catch (err) {
+    console.error(`${what} failed: ${err.stack ?? err.message}`);
+    return { error: `Handoff couldn't ${what}: ${err.message}. Try again; if it keeps happening, check you can open Jira and Confluence normally.` };
+  }
+}
+
 export async function makePack(payload) {
+  return safely('build the pack', () => makePackUnsafe(payload));
+}
+
+async function makePackUnsafe(payload) {
   const days = windowDays(payload?.days);
   const who = (payload?.person ?? '').trim();
 
