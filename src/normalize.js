@@ -58,3 +58,21 @@ export function normalizeIssue(raw, baseUrl) {
     commenters,
   };
 }
+
+/**
+ * Adds `owner` (the assignee) to each open blocker, from a key -> Person map
+ * built by one extra Jira search. Lets the pack say who can unblock an item.
+ */
+export function attachBlockerOwners(issues, ownersByKey) {
+  return issues.map((i) => ({
+    ...i,
+    blockedBy: (i.blockedBy ?? []).map((b) => (ownersByKey[b.key] ? { ...b, owner: ownersByKey[b.key] } : b)),
+  }));
+}
+
+/** Keys of blockers that are still open, across all issues, deduplicated. */
+export function openBlockerKeys(issues) {
+  const keys = new Set();
+  for (const i of issues) for (const b of i.blockedBy ?? []) if (b.statusCategory !== 'done') keys.add(b.key);
+  return [...keys].sort();
+}

@@ -17,8 +17,10 @@ modules:
         2. "Start here": each item with its key as a link, what it is, why it
         needs attention, and who to ask.
         3. The rest of the open work, briefly.
-        4. What was finished recently.
-        5. Who to ask, and what each person knows about.
+        4. "Probably stale": items nobody has touched in months. Suggest
+        confirming with the team, then closing or re-planning them.
+        5. What was finished recently.
+        6. Who to ask, and what each person knows about.
 
         Only report what the action returned. Never invent issues, people or
         dates. If the action returns an error, say it plainly and suggest what

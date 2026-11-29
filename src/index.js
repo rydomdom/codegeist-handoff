@@ -5,7 +5,7 @@
  * action's inputs plus a `context` object describing where the user is.
  */
 import { buildHandoffPack as buildPack, summarize } from './pack.js';
-import { findPerson, getBaseUrl, getIssuesFor, getMyself } from './jira.js';
+import { findPerson, getBaseUrl, getIssuesFor, getMyself, withBlockerOwners } from './jira.js';
 
 const DEFAULT_DAYS = 30;
 const MAX_DAYS = 180;
@@ -38,6 +38,7 @@ export function packForAgent(pack) {
       url: r.issue.url,
       why: r.reasons,
     })),
+    probablyStale: pack.stale.map((s) => ({ key: s.issue.key, summary: s.issue.summary, url: s.issue.url, idleDays: s.idleDays })),
     finishedRecently: pack.recentlyDone.map((i) => ({ key: i.key, summary: i.summary, url: i.url })),
     recentPages: pack.docs.map((p) => ({ title: p.title, url: p.url, space: p.space })),
     whoToAsk: pack.contacts.map((c) => ({ name: c.person.displayName, knowsAbout: c.items })),
@@ -52,13 +53,14 @@ export async function buildHandoffPack(payload) {
   const days = windowDays(payload?.days);
   const who = (payload?.person ?? '').trim();
 
-  const person = who ? await findPerson(who) : await getMyself();
+  const me = await getMyself();
+  const person = who ? await findPerson(who) : me;
   if (!person) {
     return { error: `I couldn't find anyone matching "${who}". Try their full name or email address.` };
   }
 
   const baseUrl = await getBaseUrl();
-  const issues = await getIssuesFor(person.accountId, days, baseUrl);
-  const pack = buildPack({ person, issues, pages: [], now: new Date(), sinceDays: days });
+  const issues = await withBlockerOwners(await getIssuesFor(person.accountId, days, baseUrl));
+  const pack = buildPack({ person, issues, pages: [], now: new Date(), sinceDays: days, askerId: me?.accountId });
   return packForAgent(pack);
 }

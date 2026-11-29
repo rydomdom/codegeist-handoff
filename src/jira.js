@@ -6,7 +6,7 @@
  * search result into the small shape that src/pack.js documents.
  */
 import api, { route } from '@forge/api';
-import { ISSUE_FIELDS, normalizeIssue, person } from './normalize.js';
+import { ISSUE_FIELDS, attachBlockerOwners, normalizeIssue, openBlockerKeys, person } from './normalize.js';
 
 async function jiraJson(response, what) {
   if (!response.ok) {
@@ -66,4 +66,26 @@ export async function getIssuesFor(accountId, sinceDays, baseUrl, limit = 200) {
     nextPageToken = page.nextPageToken;
   } while (nextPageToken && issues.length < limit);
   return issues.slice(0, limit);
+}
+
+/**
+ * Looks up who owns each open blocker (one search for all of them), so the
+ * pack can say "blocked by MC-70 (Kevin Campbell)" and point at the person
+ * who can unblock it. Blockers the user can't see are simply left as-is.
+ */
+export async function withBlockerOwners(issues) {
+  const keys = openBlockerKeys(issues).slice(0, 100);
+  if (keys.length === 0) return issues;
+  const res = await api.asUser().requestJira(route`/rest/api/3/search/jql`, {
+    method: 'POST',
+    headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ jql: `key in (${keys.join(',')})`, fields: ['assignee'], maxResults: keys.length }),
+  });
+  const page = await jiraJson(res, 'blocker lookup');
+  const owners = {};
+  for (const raw of page.issues ?? []) {
+    const owner = person(raw.fields?.assignee);
+    if (owner) owners[raw.key] = owner;
+  }
+  return attachBlockerOwners(issues, owners);
 }

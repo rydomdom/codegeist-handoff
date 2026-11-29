@@ -5,7 +5,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { normalizeIssue } from '../src/normalize.js';
+import { attachBlockerOwners, normalizeIssue, openBlockerKeys } from '../src/normalize.js';
 import { buildHandoffPack, summarize } from '../src/pack.js';
 
 const raw = JSON.parse(readFileSync(new URL('./fixtures/jira-search-wr.json', import.meta.url), 'utf8'));
@@ -44,7 +44,16 @@ describe('the pack for the seeded project', () => {
   });
 
   it('counts open, done and pages correctly', () => {
-    expect(pack.counts).toEqual({ open: 6, needsAttention: 3, recentlyDone: 3, docs: 0 });
+    expect(pack.counts).toEqual({ open: 6, active: 6, stale: 0, needsAttention: 3, recentlyDone: 3, docs: 0 });
     expect(summarize(pack)).toMatch(/^Demo Lead has 6 open items, 3 need attention first/);
+  });
+});
+
+describe('blocker owners', () => {
+  it('finds open blocker keys and attaches their owners', () => {
+    expect(openBlockerKeys(issues)).toEqual(['WR-2']);
+    const kevin = { accountId: 'k', displayName: 'Kevin Campbell' };
+    const enriched = attachBlockerOwners(issues, { 'WR-2': kevin });
+    expect(enriched.find((i) => i.key === 'WR-3').blockedBy[0].owner).toEqual(kevin);
   });
 });

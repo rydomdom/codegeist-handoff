@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildHandoffPack, collaborators, daysUntil, openBlockers, renderStorage, scoreIssue, summarize } from '../src/pack.js';
+import { buildHandoffPack, collaborators, daysUntil, isStale, openBlockers, renderStorage, scoreIssue, summarize } from '../src/pack.js';
 
 const NOW = new Date('2026-12-01T12:00:00Z');
 const ana = { accountId: 'a-ana', displayName: 'Ana Ruiz' };
@@ -112,5 +112,57 @@ describe('buildHandoffPack', () => {
     expect(html).toContain('<h2>Start here</h2>');
     expect(html).toContain('&lt;script&gt;');
     expect(html).not.toContain('<script>');
+  });
+});
+
+describe('stale work', () => {
+  it('treats long-untouched, long-overdue items as stale, not urgent', () => {
+    const ancient = issue({ key: 'OLD-1', dueDate: '2025-03-01', updated: '2025-04-01T00:00:00Z' });
+    expect(isStale(ancient, NOW)).toBe(true);
+    // Untouched for months but due next week: still real work.
+    expect(isStale(issue({ dueDate: '2026-12-05', updated: '2026-08-01T00:00:00Z' }), NOW)).toBe(false);
+    // Overdue but touched recently: urgent, not stale.
+    expect(isStale(issue({ dueDate: '2025-03-01', updated: '2026-11-29T00:00:00Z' }), NOW)).toBe(false);
+    // No due date and quiet for 60+ days: stale.
+    expect(isStale(issue({ updated: '2026-09-01T00:00:00Z' }), NOW)).toBe(true);
+  });
+
+  it('keeps stale items out of "start here" and lists them separately, oldest first', () => {
+    const pack = buildHandoffPack({
+      person: ana,
+      now: NOW,
+      pages: [],
+      issues: [
+        issue({ key: 'NEW-1', summary: 'Real urgent thing', dueDate: '2026-11-30' }),
+        issue({ key: 'OLD-2', summary: 'Forgotten', dueDate: '2025-05-01', updated: '2025-06-01T00:00:00Z' }),
+        issue({ key: 'OLD-1', summary: 'Very forgotten', dueDate: '2025-03-01', updated: '2025-04-01T00:00:00Z' }),
+      ],
+    });
+    expect(pack.needsAttention.map((r) => r.issue.key)).toEqual(['NEW-1']);
+    expect(pack.stale.map((s) => s.issue.key)).toEqual(['OLD-1', 'OLD-2']);
+    expect(pack.counts).toMatchObject({ open: 3, active: 1, stale: 2 });
+    expect(summarize(pack)).toContain('2 look stale (untouched for 60+ days)');
+    expect(renderStorage(pack)).toContain('<h2>Probably stale: confirm or close</h2>');
+  });
+});
+
+describe('who to ask and long-past due dates', () => {
+  it('says a months-old due date needs a new date instead of ranking it as urgent', () => {
+    const s = scoreIssue(issue({ dueDate: '2025-06-01', updated: '2026-11-29T00:00:00Z' }), NOW);
+    expect(s.reasons).toEqual(['due date passed 548 days ago, needs a new date']);
+    expect(s.score).toBeLessThan(4);
+  });
+
+  it('points at the owner of an open blocker first, and names them in the reason', () => {
+    const kevin = { accountId: 'a-kev', displayName: 'Kevin Campbell' };
+    const i = issue({ reporter: cai, blockedBy: [{ key: 'MC-70', summary: 'x', statusCategory: 'indeterminate', owner: kevin }] });
+    expect(collaborators(i, ana.accountId)[0]).toEqual(kevin);
+    expect(scoreIssue(i, NOW).reasons).toContain('blocked by MC-70 (Kevin Campbell)');
+  });
+
+  it('never tells the asker to ask themselves', () => {
+    const me = { accountId: 'a-me', displayName: 'Me' };
+    const pack = buildHandoffPack({ person: ana, askerId: me.accountId, now: NOW, pages: [], issues: [issue({ reporter: me, commenters: [ben] })] });
+    expect(pack.contacts.map((c) => c.person.displayName)).toEqual(['Ben Cho']);
   });
 });

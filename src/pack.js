@@ -9,7 +9,7 @@
  *   { key, summary, url, status, statusCategory: 'new'|'indeterminate'|'done',
  *     priority, dueDate: 'YYYY-MM-DD'|null, updated: ISO, created: ISO,
  *     resolutionDate: ISO|null, assignee: Person|null, reporter: Person|null,
- *     blockedBy: [{ key, summary, statusCategory }], commenters: Person[] }
+ *     blockedBy: [{ key, summary, statusCategory, owner?: Person }], commenters: Person[] }
  * Normalized page:
  *   { id, title, url, space, lastModified: ISO, contributors: Person[] }
  * Person: { accountId, displayName }
@@ -18,6 +18,23 @@
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 const PRIORITY_WEIGHT = { highest: 3, high: 2, medium: 1, low: 0, lowest: 0 };
+
+/** Untouched this long, an open item is probably abandoned rather than urgent. */
+export const STALE_IDLE_DAYS = 60;
+/** ...unless it is due soon or only slightly overdue. */
+export const STALE_OVERDUE_DAYS = 30;
+
+/**
+ * Real Jira projects collect old tickets nobody will do. Ranking those by
+ * "overdue by 600 days" would bury the real work, so they get their own
+ * list: confirm with the team, then close or re-plan.
+ */
+export function isStale(issue, now) {
+  const idle = daysSince(issue.updated, now);
+  if (idle === null || idle < STALE_IDLE_DAYS) return false;
+  const due = daysUntil(issue.dueDate, now);
+  return due === null || due < -STALE_OVERDUE_DAYS;
+}
 
 /** Whole days from `now` until `dateStr` (negative when overdue). */
 export function daysUntil(dateStr, now) {
@@ -49,7 +66,11 @@ export function scoreIssue(issue, now) {
   let score = 0;
 
   const due = daysUntil(issue.dueDate, now);
-  if (due !== null && due < 0) {
+  if (due !== null && due < -STALE_OVERDUE_DAYS) {
+    // Months past due but still being touched: the date is wrong, not urgent.
+    score += 1;
+    reasons.push(`due date passed ${-due} days ago, needs a new date`);
+  } else if (due !== null && due < 0) {
     score += 5;
     reasons.push(`overdue by ${-due} day${-due === 1 ? '' : 's'}`);
   } else if (due !== null && due <= 7) {
@@ -61,7 +82,7 @@ export function scoreIssue(issue, now) {
   const statusSaysBlocked = /block/i.test(issue.status ?? '');
   if (blockers.length > 0) {
     score += 4;
-    reasons.push(`blocked by ${blockers.map((b) => b.key).join(', ')}`);
+    reasons.push(`blocked by ${blockers.map((b) => (b.owner ? `${b.key} (${b.owner.displayName})` : b.key)).join(', ')}`);
   } else if (statusSaysBlocked) {
     score += 4;
     reasons.push(`status is "${issue.status}"`);
@@ -88,17 +109,21 @@ export function scoreIssue(issue, now) {
 }
 
 /**
- * People who have worked on an item, minus the person handing off. Ordered by
- * how much they show up, so "who to ask" points at the most involved person.
+ * People who can help with an item, most useful first: whoever owns an open
+ * blocker (they can unblock it), then the reporter, then commenters.
+ * `excludeIds` leaves out the person handing off and the person asking:
+ * "ask yourself" is not advice.
  */
-export function collaborators(issue, personId) {
+export function collaborators(issue, excludeIds) {
+  const exclude = new Set(typeof excludeIds === 'string' ? [excludeIds] : excludeIds ?? []);
   const counts = new Map();
   const add = (p, weight) => {
-    if (!p?.accountId || p.accountId === personId) return;
+    if (!p?.accountId || exclude.has(p.accountId)) return;
     const cur = counts.get(p.accountId) ?? { person: p, weight: 0 };
     cur.weight += weight;
     counts.set(p.accountId, cur);
   };
+  for (const b of openBlockers(issue)) add(b.owner, 3);
   add(issue.reporter, 2);
   for (const c of issue.commenters ?? []) add(c, 1);
   return [...counts.values()].sort((a, b) => b.weight - a.weight).map((c) => c.person);
@@ -108,11 +133,18 @@ export function collaborators(issue, personId) {
  * The whole pack. `since` bounds "recent" activity; `now` is injected so the
  * output is reproducible in tests and in the demo.
  */
-export function buildHandoffPack({ person, issues, pages, now = new Date(), sinceDays = 30 }) {
+export function buildHandoffPack({ person, issues, pages, now = new Date(), sinceDays = 30, askerId = null }) {
+  const exclude = [person.accountId, askerId].filter(Boolean);
   const open = issues.filter((i) => i.statusCategory !== 'done' && i.assignee?.accountId === person.accountId);
 
+  const stale = open
+    .filter((i) => isStale(i, now))
+    .sort((a, b) => (a.updated ?? '').localeCompare(b.updated ?? '') || a.key.localeCompare(b.key))
+    .map((issue) => ({ issue, idleDays: daysSince(issue.updated, now) }));
+
   const ranked = open
-    .map((issue) => ({ issue, ...scoreIssue(issue, now), askFirst: collaborators(issue, person.accountId)[0] ?? null }))
+    .filter((i) => !isStale(i, now))
+    .map((issue) => ({ issue, ...scoreIssue(issue, now), askFirst: collaborators(issue, exclude)[0] ?? null }))
     .sort((a, b) => b.score - a.score || (a.issue.dueDate ?? '9999').localeCompare(b.issue.dueDate ?? '9999') || a.issue.key.localeCompare(b.issue.key));
 
   const needsAttention = ranked.filter((r) => r.score >= 4);
@@ -128,7 +160,7 @@ export function buildHandoffPack({ person, issues, pages, now = new Date(), sinc
   // Who to ask overall: everyone tied to the open work, most involved first.
   const contactWeight = new Map();
   for (const r of ranked) {
-    for (const [i, p] of collaborators(r.issue, person.accountId).entries()) {
+    for (const [i, p] of collaborators(r.issue, exclude).entries()) {
       const cur = contactWeight.get(p.accountId) ?? { person: p, weight: 0, items: new Set() };
       cur.weight += i === 0 ? 2 : 1;
       cur.items.add(r.issue.key);
@@ -143,9 +175,10 @@ export function buildHandoffPack({ person, issues, pages, now = new Date(), sinc
     person,
     generatedAt: now.toISOString(),
     sinceDays,
-    counts: { open: open.length, needsAttention: needsAttention.length, recentlyDone: recentlyDone.length, docs: docs.length },
+    counts: { open: open.length, active: ranked.length, stale: stale.length, needsAttention: needsAttention.length, recentlyDone: recentlyDone.length, docs: docs.length },
     openWork: ranked,
     needsAttention,
+    stale,
     recentlyDone,
     docs,
     contacts,
@@ -160,6 +193,7 @@ export function summarize(pack) {
   }
   const parts = [`${person.displayName} has ${counts.open} open item${counts.open === 1 ? '' : 's'}`];
   if (counts.needsAttention > 0) parts.push(`${counts.needsAttention} need${counts.needsAttention === 1 ? 's' : ''} attention first`);
+  if (counts.stale > 0) parts.push(`${counts.stale} look${counts.stale === 1 ? 's' : ''} stale (untouched for ${STALE_IDLE_DAYS}+ days)`);
   parts.push(`${counts.recentlyDone} finished in the last ${pack.sinceDays} days`);
   parts.push(`${counts.docs} recently edited page${counts.docs === 1 ? '' : 's'}`);
   const top = pack.needsAttention[0];
@@ -197,6 +231,12 @@ export function renderStorage(pack) {
       );
     }
     out.push('</tbody></table>');
+  }
+
+  if (pack.stale.length > 0) {
+    out.push('<h2>Probably stale: confirm or close</h2>');
+    out.push(`<p>Open, but untouched for ${STALE_IDLE_DAYS}+ days. Check with the team before anyone picks these up.</p>`);
+    out.push(`<ul>${pack.stale.map((s) => `<li>${link(s.issue.url, s.issue.key)} ${esc(s.issue.summary)} (no updates for ${s.idleDays} days)</li>`).join('')}</ul>`);
   }
 
   out.push(`<h2>Finished recently</h2>`);
