@@ -20,6 +20,18 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 const PRIORITY_WEIGHT = { highest: 3, high: 2, medium: 1, low: 0, lowest: 0 };
 
+/** Recently edited pages shown when they don't mention any of the person's tickets. */
+export const MAX_EDITED_ONLY_PAGES = 5;
+
+/**
+ * Pages Atlassian creates on every new site, attributed to the admin. They
+ * look like recent edits but say nothing about anyone's work.
+ */
+export function isStarterPage(page) {
+  const t = (page?.title ?? '').trim();
+  return /^Template - /i.test(t) || /^(Overview|My first space|Getting started in Confluence( from Jira)?)$/i.test(t);
+}
+
 /** Untouched this long, an open item is probably abandoned rather than urgent. */
 export const STALE_IDLE_DAYS = 60;
 /** ...unless it is due soon or only slightly overdue. */
@@ -83,7 +95,9 @@ export function scoreIssue(issue, now) {
   const statusSaysBlocked = /block/i.test(issue.status ?? '');
   if (blockers.length > 0) {
     score += 4;
-    reasons.push(`blocked by ${blockers.map((b) => (b.owner ? `${b.key} (${b.owner.displayName})` : b.key)).join(', ')}`);
+    const who = (b) =>
+      !b.owner ? b.key : b.owner.accountId === issue.assignee?.accountId ? `${b.key} (also theirs)` : `${b.key} (${b.owner.displayName})`;
+    reasons.push(`blocked by ${blockers.map(who).join(', ')}`);
   } else if (statusSaysBlocked) {
     score += 4;
     reasons.push(`status is "${issue.status}"`);
@@ -156,13 +170,18 @@ export function buildHandoffPack({ person, issues, pages, now = new Date(), sinc
 
   // Pages that mention the person's open work matter however old they are;
   // pages they merely edited only count inside the window.
-  const docs = [...pages]
-    .filter((p) => (p.mentions?.length ?? 0) > 0 || (daysSince(p.lastModified, now) ?? Infinity) <= sinceDays)
+  const sorted = [...pages]
+    .filter((p) => (p.mentions?.length ?? 0) > 0 || ((daysSince(p.lastModified, now) ?? Infinity) <= sinceDays && !isStarterPage(p)))
     .sort(
       (a, b) =>
         (b.mentions?.length ?? 0) - (a.mentions?.length ?? 0) ||
         (b.lastModified ?? '').localeCompare(a.lastModified ?? ''),
     );
+  // Pages tied to their tickets are the point; keep only a few merely-edited ones.
+  const docs = [
+    ...sorted.filter((p) => p.mentions?.length),
+    ...sorted.filter((p) => !p.mentions?.length).slice(0, MAX_EDITED_ONLY_PAGES),
+  ];
 
   // Who to ask overall: everyone tied to the open work, most involved first.
   const contactWeight = new Map();

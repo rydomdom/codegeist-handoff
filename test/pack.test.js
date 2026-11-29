@@ -166,3 +166,24 @@ describe('who to ask and long-past due dates', () => {
     expect(pack.contacts.map((c) => c.person.displayName)).toEqual(['Ben Cho']);
   });
 });
+
+describe('real-site polish', () => {
+  it('says a blocker is also theirs instead of naming them', () => {
+    const i = issue({ blockedBy: [{ key: 'WR-2', summary: 'x', statusCategory: 'indeterminate', owner: ana }] });
+    expect(scoreIssue(i, NOW).reasons).toContain('blocked by WR-2 (also theirs)');
+  });
+
+  it("drops Atlassian's starter pages and caps pages that only were edited", () => {
+    const page = (id, title) => ({ id, title, url: id, lastModified: '2026-11-28T00:00:00Z', contributors: [], mentions: [] });
+    const pages = [
+      page('t1', 'Template - Meeting notes'), page('t2', 'My first space'), page('t3', 'Overview'),
+      page('t4', 'Getting started in Confluence from Jira'),
+      ...['a', 'b', 'c', 'd', 'e', 'f', 'g'].map((x) => page(x, `Notes ${x}`)),
+      { ...page('m', 'Launch plan'), lastModified: '2024-01-01T00:00:00Z', mentions: ['OPS-1'] },
+    ];
+    const pack = buildHandoffPack({ person: ana, issues: [], pages, now: NOW });
+    expect(pack.docs[0].title).toBe('Launch plan');
+    expect(pack.docs).toHaveLength(6);
+    expect(pack.docs.some((p) => /Template|first space|Overview|Getting started/.test(p.title))).toBe(false);
+  });
+});
