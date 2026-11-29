@@ -98,7 +98,7 @@ describe('buildHandoffPack', () => {
 
   it('summarizes in one sentence, leading with the top item', () => {
     expect(summarize(pack)).toBe(
-      'Ana Ruiz has 2 open items, 1 needs attention first, 1 finished in the last 30 days, 1 recently edited page. Start with OPS-1 (overdue by 2 days, High priority).',
+      'Ana Ruiz has 2 open items, 1 needs attention first, 1 finished in the last 30 days, 1 related Confluence page. Start with OPS-1 (overdue by 2 days, High priority).',
     );
   });
 

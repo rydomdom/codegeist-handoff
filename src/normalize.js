@@ -76,3 +76,51 @@ export function openBlockerKeys(issues) {
   for (const i of issues) for (const b of i.blockedBy ?? []) if (b.statusCategory !== 'done') keys.add(b.key);
   return [...keys].sort();
 }
+
+/**
+ * CQL for pages a person created or edited in the last `sinceDays` days.
+ * Account IDs are quoted; they contain ':' and are never user-typed text,
+ * but quotes are stripped defensively anyway.
+ */
+export function pageSearchCql(accountId, sinceDays) {
+  const id = String(accountId).replace(/"/g, '');
+  const days = Math.max(1, Math.floor(Number(sinceDays) || 30));
+  return `type = page AND contributor = "${id}" AND lastmodified >= now("-${days}d") ORDER BY lastmodified DESC`;
+}
+
+/** One Confluence search result -> normalized page (see src/pack.js). */
+export function normalizePage(result, baseUrl) {
+  const content = result?.content;
+  if (!content?.id) return null;
+  const webui = content._links?.webui ?? result.url ?? '';
+  return {
+    id: content.id,
+    title: content.title ?? result.title ?? 'Untitled',
+    url: webui ? `${baseUrl}/wiki${webui}` : null,
+    space: result.resultGlobalContainer?.title ?? null,
+    lastModified: result.lastModified ?? content.history?.lastUpdated?.when ?? null,
+    contributors: [],
+  };
+}
+
+/** CQL for pages that mention one Jira issue key (quoted as a phrase). */
+export function pageMentionCql(issueKey) {
+  const key = String(issueKey).replace(/[^A-Za-z0-9_-]/g, '');
+  return `type = page AND text ~ "\\"${key}\\"" ORDER BY lastmodified DESC`;
+}
+
+/**
+ * Merges page lists from several searches into one, keeping each page once
+ * and collecting which issue keys it mentions and whether the person edited it.
+ */
+export function mergePages(edited, mentionsByKey) {
+  const byId = new Map();
+  const get = (p) => {
+    if (!byId.has(p.id)) byId.set(p.id, { ...p, mentions: [], editedByPerson: false });
+    return byId.get(p.id);
+  };
+  for (const p of edited) get(p).editedByPerson = true;
+  for (const [key, pages] of Object.entries(mentionsByKey)) for (const p of pages) get(p).mentions.push(key);
+  for (const p of byId.values()) p.mentions.sort();
+  return [...byId.values()];
+}

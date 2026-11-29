@@ -12,12 +12,17 @@ has real names.
 Usage:
   JIRA_SITE=https://example.atlassian.net JIRA_EMAIL=you@example.com \\
   JIRA_API_TOKEN=... python3 scripts/seed-demo.py PROJECTKEY \\
-      [--assignee "Name"] [--reporters "Name A,Name B"] [--blocker-owner "Name"] [--force]
+      [--assignee "Name"] [--reporters "Name A,Name B"] [--blocker-owner "Name"] \\
+      [--confluence-space KEY] [--force]
 
 Defaults: everything is assigned to and reported by the person running it.
 Statuses adapt to the project's workflow: each item names a preferred status
 and falls back to any status in the same category (to do / in progress /
 done), walking the workflow a few steps if needed.
+
+With --confluence-space, also creates two pages in that space (a launch plan
+and a redirect map) that reference the seeded issue keys, so the pack's
+"related pages" section has real documents to point at.
 
 Safe to re-run: issues get the label "handoff-demo" and the script stops if
 any already exist in the project (pass --force to add another set).
@@ -142,13 +147,30 @@ def main():
     ap.add_argument("--assignee")
     ap.add_argument("--reporters", default="")
     ap.add_argument("--blocker-owner")
+    ap.add_argument("--confluence-space")
+    ap.add_argument("--pages-only", action="store_true",
+                    help="only create the Confluence pages, for a project that is already seeded")
     ap.add_argument("--force", action="store_true")
     args = ap.parse_args()
     if not (SITE and EMAIL and TOKEN):
         sys.exit(__doc__)
 
     existing = call("POST", "/rest/api/3/search/jql",
-                    {"jql": f'project = "{args.project}" AND labels = "{LABEL}"', "maxResults": 1, "fields": ["summary"]})
+                    {"jql": f'project = "{args.project}" AND labels = "{LABEL}" ORDER BY key DESC', "maxResults": 50,
+                     "fields": ["summary", "assignee"]})
+    if args.pages_only:
+        if not args.confluence_space:
+            sys.exit("--pages-only needs --confluence-space")
+        by_summary = {}
+        for i in existing.get("issues", []):  # newest first, so the latest set wins
+            by_summary.setdefault(i["fields"]["summary"], i)
+        keys = {name: by_summary[w[0]]["key"] for name, w in WORK.items() if w[0] in by_summary}
+        if len(keys) != len(WORK):
+            sys.exit(f"Couldn't find all seeded issues in {args.project}; run without --pages-only first.")
+        lead_name = by_summary[WORK["copy"][0]]["fields"]["assignee"]["displayName"]
+        blocker_name = by_summary[WORK["redirects"][0]]["fields"]["assignee"]["displayName"]
+        create_pages(args.confluence_space, keys, lead_name, blocker_name)
+        return
     if existing.get("issues") and not args.force:
         sys.exit(f"Demo issues already exist in {args.project} (label {LABEL}). Pass --force to add another set.")
 
@@ -195,6 +217,42 @@ def main():
         "outwardIssue": {"key": keys["blog"]},
     })
     print(f"Linked: {keys['redirects']} blocks {keys['blog']}")
+
+    if args.confluence_space:
+        create_pages(args.confluence_space, keys, lead["displayName"], blocker["displayName"])
+
+
+def create_pages(space, keys, lead_name, blocker_name):
+    for title, html in confluence_pages(keys, lead_name, blocker_name):
+        page = call("POST", "/wiki/rest/api/content", {
+            "type": "page",
+            "title": title,
+            "space": {"key": space},
+            "body": {"storage": {"value": html, "representation": "storage"}},
+        })
+        print(f"Page: {page['title']}  {SITE}/wiki{page['_links']['webui']}")
+
+
+def confluence_pages(keys, lead, blocker):
+    """Two working documents a successor would need, referencing the issues."""
+    k = keys
+    plan = f"""<p>Owner: {lead}. Launch target: {day(10)}.</p>
+<h2>Workstreams</h2>
+<table><tbody>
+<tr><th>Workstream</th><th>Jira</th><th>Status</th></tr>
+<tr><td>Homepage copy</td><td>{k['copy']}</td><td>Legal fine with v3 except the pricing teaser wording.</td></tr>
+<tr><td>Blog migration</td><td>{k['blog']}</td><td>Waiting on redirects ({k['redirects']}).</td></tr>
+<tr><td>Launch email</td><td>{k['email']}</td><td>Draft v1 ready; subject line open.</td></tr>
+<tr><td>Press release</td><td>{k['press']}</td><td>Second customer quote pending.</td></tr>
+</tbody></table>
+<h2>Decisions</h2>
+<ul><li>Analytics: privacy-friendly tool, no consent banner for the basic setup.</li>
+<li>Brand palette approved by design and product.</li></ul>"""
+    redirects = f"""<p>Owner: {blocker}. Tracks {k['redirects']}; the blog migration ({k['blog']}) can't start until this is done.</p>
+<p>214 old URLs in total, 168 mapped. Remaining: the /resources/* section (46 URLs).</p>
+<h2>Rules</h2>
+<ul><li>Permanent (301) redirects only.</li><li>Old blog URLs map 1:1 to new slugs; no redirect chains.</li></ul>"""
+    return [("Website relaunch: launch plan", plan), ("Website relaunch: URL redirect map", redirects)]
 
 
 if __name__ == "__main__":

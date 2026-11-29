@@ -57,3 +57,85 @@ describe('blocker owners', () => {
     expect(enriched.find((i) => i.key === 'WR-3').blockedBy[0].owner).toEqual(kevin);
   });
 });
+
+import { normalizePage, pageSearchCql } from '../src/normalize.js';
+
+describe('Confluence pages', () => {
+  it('builds a CQL query for pages a person touched in the window', () => {
+    expect(pageSearchCql('712020:abc', 30)).toBe(
+      'type = page AND contributor = "712020:abc" AND lastmodified >= now("-30d") ORDER BY lastmodified DESC',
+    );
+    expect(pageSearchCql('a"b', 'nonsense')).toContain('contributor = "ab"');
+    expect(pageSearchCql('a"b', 'nonsense')).toContain('now("-30d")');
+  });
+
+  it('normalizes a search result into a clickable page', () => {
+    const page = normalizePage(
+      {
+        content: { id: '123', title: 'Launch runbook', _links: { webui: '/spaces/MKT/pages/123/Launch+runbook' } },
+        resultGlobalContainer: { title: 'Marketing' },
+        lastModified: '2026-11-27T10:00:00.000Z',
+      },
+      'https://example.atlassian.net',
+    );
+    expect(page).toEqual({
+      id: '123',
+      title: 'Launch runbook',
+      url: 'https://example.atlassian.net/wiki/spaces/MKT/pages/123/Launch+runbook',
+      space: 'Marketing',
+      lastModified: '2026-11-27T10:00:00.000Z',
+      contributors: [],
+    });
+    expect(normalizePage({ title: 'no content' }, 'x')).toBeNull();
+  });
+});
+
+import { mergePages, pageMentionCql } from '../src/normalize.js';
+import { buildHandoffPack as build } from '../src/pack.js';
+
+describe('related pages', () => {
+  const plan = { id: '1', title: 'Launch plan', url: 'u1', space: 'MAR', lastModified: '2024-01-01T00:00:00Z', contributors: [] };
+  const map = { id: '2', title: 'Redirect map', url: 'u2', space: 'MAR', lastModified: '2024-01-01T00:00:00Z', contributors: [] };
+  const notes = { id: '3', title: 'My notes', url: 'u3', space: 'ME', lastModified: '2026-11-25T00:00:00Z', contributors: [] };
+  const oldNotes = { id: '4', title: 'Old notes', url: 'u4', space: 'ME', lastModified: '2024-01-01T00:00:00Z', contributors: [] };
+
+  it('searches for an issue key as an exact phrase, and strips anything odd', () => {
+    expect(pageMentionCql('MC-69')).toBe('type = page AND text ~ "\\"MC-69\\"" ORDER BY lastmodified DESC');
+    expect(pageMentionCql('MC-69" OR x')).toContain('"\\"MC-69ORx\\""');
+  });
+
+  it('merges searches, listing each page once with every key it mentions', () => {
+    const merged = mergePages([notes], { 'MC-71': [plan, map], 'MC-69': [plan] });
+    const byTitle = Object.fromEntries(merged.map((p) => [p.title, p]));
+    expect(byTitle['Launch plan'].mentions).toEqual(['MC-69', 'MC-71']);
+    expect(byTitle['Redirect map'].mentions).toEqual(['MC-71']);
+    expect(byTitle['My notes']).toMatchObject({ mentions: [], editedByPerson: true });
+  });
+
+  it('keeps old pages that mention live work, drops old pages that only were edited, most relevant first', () => {
+    const pages = mergePages([notes, oldNotes], { 'MC-71': [plan, map], 'MC-69': [plan] });
+    const pack = build({ person: lead, issues: [], pages, now: new Date('2026-11-29T12:00:00Z'), sinceDays: 30 });
+    expect(pack.docs.map((p) => p.title)).toEqual(['Launch plan', 'Redirect map', 'My notes']);
+  });
+});
+
+describe('choosing a space to publish in', async () => {
+  // matchSpace is pure; importing confluence.js pulls in @forge/api, which is
+  // fine in tests because nothing is called.
+  const { matchSpace } = await import('../src/confluence.js');
+  const spaces = [
+    { key: 'MAR', name: 'Marketing' },
+    { key: 'MD', name: 'Mobile Development' },
+    { key: 'ENGS', name: 'Engineering Support' },
+  ];
+  it('accepts a key, a name, or "the X space"', () => {
+    expect(matchSpace('MAR', spaces)).toBe('MAR');
+    expect(matchSpace('marketing', spaces)).toBe('MAR');
+    expect(matchSpace('Marketing space', spaces)).toBe('MAR');
+    expect(matchSpace('mobile', spaces)).toBe('MD');
+  });
+  it('refuses to guess between several partial matches or none', () => {
+    expect(matchSpace('e', spaces)).toBeNull();
+    expect(matchSpace('Finance', spaces)).toBeNull();
+  });
+});

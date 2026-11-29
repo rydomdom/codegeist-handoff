@@ -11,7 +11,8 @@
  *     resolutionDate: ISO|null, assignee: Person|null, reporter: Person|null,
  *     blockedBy: [{ key, summary, statusCategory, owner?: Person }], commenters: Person[] }
  * Normalized page:
- *   { id, title, url, space, lastModified: ISO, contributors: Person[] }
+ *   { id, title, url, space, lastModified: ISO, contributors: Person[],
+ *     mentions?: issue keys it mentions, editedByPerson?: boolean }
  * Person: { accountId, displayName }
  */
 
@@ -153,9 +154,15 @@ export function buildHandoffPack({ person, issues, pages, now = new Date(), sinc
     .filter((i) => i.statusCategory === 'done' && (daysSince(i.resolutionDate ?? i.updated, now) ?? Infinity) <= sinceDays)
     .sort((a, b) => (b.resolutionDate ?? b.updated).localeCompare(a.resolutionDate ?? a.updated));
 
+  // Pages that mention the person's open work matter however old they are;
+  // pages they merely edited only count inside the window.
   const docs = [...pages]
-    .filter((p) => (daysSince(p.lastModified, now) ?? Infinity) <= sinceDays)
-    .sort((a, b) => b.lastModified.localeCompare(a.lastModified));
+    .filter((p) => (p.mentions?.length ?? 0) > 0 || (daysSince(p.lastModified, now) ?? Infinity) <= sinceDays)
+    .sort(
+      (a, b) =>
+        (b.mentions?.length ?? 0) - (a.mentions?.length ?? 0) ||
+        (b.lastModified ?? '').localeCompare(a.lastModified ?? ''),
+    );
 
   // Who to ask overall: everyone tied to the open work, most involved first.
   const contactWeight = new Map();
@@ -195,7 +202,7 @@ export function summarize(pack) {
   if (counts.needsAttention > 0) parts.push(`${counts.needsAttention} need${counts.needsAttention === 1 ? 's' : ''} attention first`);
   if (counts.stale > 0) parts.push(`${counts.stale} look${counts.stale === 1 ? 's' : ''} stale (untouched for ${STALE_IDLE_DAYS}+ days)`);
   parts.push(`${counts.recentlyDone} finished in the last ${pack.sinceDays} days`);
-  parts.push(`${counts.docs} recently edited page${counts.docs === 1 ? '' : 's'}`);
+  parts.push(`${counts.docs} related Confluence page${counts.docs === 1 ? '' : 's'}`);
   const top = pack.needsAttention[0];
   const lead = top ? ` Start with ${top.issue.key} (${top.reasons.join(', ')}).` : '';
   return `${parts.join(', ')}.${lead}`;
@@ -243,9 +250,12 @@ export function renderStorage(pack) {
   if (pack.recentlyDone.length === 0) out.push('<p>None in this window.</p>');
   else out.push(`<ul>${pack.recentlyDone.map((i) => `<li>${link(i.url, i.key)} ${esc(i.summary)}</li>`).join('')}</ul>`);
 
-  out.push('<h2>Recently edited pages</h2>');
-  if (pack.docs.length === 0) out.push('<p>None in this window.</p>');
-  else out.push(`<ul>${pack.docs.map((p) => `<li>${link(p.url, p.title)}${p.space ? ` (${esc(p.space)})` : ''}</li>`).join('')}</ul>`);
+  out.push('<h2>Related pages</h2>');
+  if (pack.docs.length === 0) out.push('<p>No pages mention this work, and none were edited in this window.</p>');
+  else {
+    const why = (p) => [p.mentions?.length ? `mentions ${p.mentions.join(', ')}` : null, p.editedByPerson ? 'recently edited by them' : null].filter(Boolean).join('; ');
+    out.push(`<ul>${pack.docs.map((p) => `<li>${link(p.url, p.title)}${p.space ? ` (${esc(p.space)})` : ''}${why(p) ? `: ${esc(why(p))}` : ''}</li>`).join('')}</ul>`);
+  }
 
   out.push('<h2>Who to ask</h2>');
   if (pack.contacts.length === 0) out.push('<p>No collaborators found on the open work.</p>');

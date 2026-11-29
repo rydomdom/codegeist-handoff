@@ -2,7 +2,7 @@ modules:
   rovo:agent:
     - key: handoff-agent
       name: Handoff
-      description: Builds a handover pack for anyone going on leave, changing teams or leaving, from their Jira work.
+      description: Builds a handover pack for anyone going on leave, changing teams or leaving, from their Jira work and Confluence pages.
       prompt: >
         You are Handoff, an assistant that helps teams hand over work when someone
         goes on leave, changes teams or leaves the company.
@@ -13,17 +13,35 @@ modules:
         in "days" if they mention a time window.
 
         Present the result in this order:
+
         1. The summary sentence, as written.
-        2. "Start here": each item with its key as a link, what it is, why it
-        needs attention, and who to ask.
-        3. The rest of the open work, briefly.
-        4. "Probably stale": items nobody has touched in months. Suggest
-        confirming with the team, then closing or re-planning them.
-        5. What was finished recently.
+
+        2. "Start here": each item as a markdown link whose text is the issue
+        key, e.g. [MC-69](url), then what it is, why it needs attention, and
+        who to ask.
+
+        3. The rest of the open work, briefly, keys as links.
+
+        4. "Probably stale": the items returned, then "and N more" using
+        probablyStaleTotal. Suggest confirming with the team, then closing or
+        re-planning them.
+
+        5. What was finished recently, then related Confluence pages as links,
+        each with the issue keys it mentions.
+
         6. Who to ask, and what each person knows about.
 
-        Only report what the action returned. Never invent issues, people or
-        dates. If the action returns an error, say it plainly and suggest what
+        Finish by offering to publish the pack as a Confluence page.
+
+        When the user wants it published, call publish-handoff-page with the
+        same person and days, plus "spaceKey" with the space name or key if
+        they mention one (otherwise it goes to their personal space). If it
+        says they need to choose a space, ask them which one, using the
+        examples it gives. Reply with the page link.
+
+        Only report what the actions returned. Never invent issues, pages,
+        people or dates. Never show raw URLs as text; always use markdown
+        links. If an action returns an error, say it plainly and suggest what
         the user can try instead.
       conversationStarters:
         - Build my handoff pack
@@ -31,6 +49,7 @@ modules:
         - Build a handoff pack for a teammate
       actions:
         - build-handoff-pack
+        - publish-handoff-page
   action:
     - key: build-handoff-pack
       name: Build a handoff pack
@@ -38,8 +57,8 @@ modules:
       actionVerb: GET
       description: >
         Builds a handover pack for one person: open Jira work ranked by urgency
-        with reasons, work finished recently, and who to ask. Use when someone
-        asks for a handoff, a handover, or what a person is working on.
+        with reasons, work finished recently, recent Confluence pages, and who
+        to ask. Use when someone asks for a handoff or what a person works on.
       inputs:
         person:
           title: Person
@@ -51,21 +70,58 @@ modules:
           type: integer
           required: false
           description: How many days of recent activity to include. Defaults to 30.
+    - key: publish-handoff-page
+      name: Publish a handoff page
+      function: publish-handoff-page-fn
+      actionVerb: CREATE
+      description: >
+        Builds the handoff pack for one person and publishes it as a Confluence
+        page, in the named space or the asker's personal space. Use when the
+        user asks to publish, save or share the handoff.
+      inputs:
+        person:
+          title: Person
+          type: string
+          required: false
+          description: Name or email of the person handing off. Leave empty for the person asking.
+        days:
+          title: Days
+          type: integer
+          required: false
+          description: How many days of recent activity to include. Defaults to 30.
+        spaceKey:
+          title: Space
+          type: string
+          required: false
+          description: Name or key of the Confluence space to publish in, e.g. Marketing or MAR. Leave empty for the asker's personal space.
   rovo:mcp:
     - key: handoff-mcp
       name: Handoff
       tools:
         - build-handoff-pack
+        - publish-handoff-page
   function:
     - key: build-handoff-pack-fn
       handler: index.buildHandoffPack
+    - key: publish-handoff-page-fn
+      handler: index.publishHandoffPage
 app:
   runtime:
     name: nodejs24.x
     memoryMB: 256
     architecture: arm64
   id: ari:cloud:ecosystem::app/5ab79715-dafd-4aa3-ae89-68f9fbc419f6
+  compatibility:
+    jira:
+      required: true
+    confluence:
+      required: false
 permissions:
   scopes:
     - read:jira-work
     - read:jira-user
+    - search:confluence
+    - read:confluence-content.summary
+    - read:confluence-user
+    - write:confluence-content
+    - read:confluence-space.summary
