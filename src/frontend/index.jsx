@@ -74,7 +74,7 @@ const App = () => {
       { key: 'issue', content: <Inline space="space.050"><IssueLink item={w} /><Text>{w.summary}</Text></Inline> },
       { key: 'status', content: <Text>{w.status}</Text> },
       { key: 'due', content: <Text>{w.due ?? ''}</Text> },
-      { key: 'why', content: <Inline space="space.050" shouldWrap>{(w.why.length ? w.why : ['routine']).map((r) => <Lozenge key={r} appearance={tone(r)}>{r}</Lozenge>)}</Inline> },
+      { key: 'why', content: <Inline space="space.050" shouldWrap>{(w.why.length ? w.why : ['routine']).map((r) => <Lozenge key={r} appearance={tone(r)} maxWidth={360}>{r}</Lozenge>)}</Inline> },
     ],
   }));
 
@@ -116,7 +116,7 @@ const App = () => {
                     <Inline space="space.050" shouldWrap>
                       <IssueLink item={s} />
                       <Text>{s.summary}</Text>
-                      {s.why.map((r) => <Lozenge key={r} appearance={tone(r)}>{r}</Lozenge>)}
+                      {s.why.map((r) => <Lozenge key={r} appearance={tone(r)} maxWidth={360}>{r}</Lozenge>)}
                       {s.ask && <Text>Ask <Strong>{s.ask}</Strong></Text>}
                     </Inline>
                   </ListItem>

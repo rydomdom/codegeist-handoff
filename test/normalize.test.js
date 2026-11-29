@@ -139,3 +139,11 @@ describe('choosing a space to publish in', async () => {
     expect(matchSpace('Finance', spaces)).toBeNull();
   });
 });
+
+describe('own pages', () => {
+  it('leaves earlier Handoff pages out of related pages', () => {
+    const own = { id: '9', title: 'Handoff: Emma Paris (2026-11-29) 15:12 UTC', url: 'u9', lastModified: '2026-11-29T00:00:00Z', contributors: [] };
+    const plan = { id: '1', title: 'Launch plan', url: 'u1', lastModified: '2026-11-29T00:00:00Z', contributors: [] };
+    expect(mergePages([], { 'MC-69': [own, plan] }).map((p) => p.title)).toEqual(['Launch plan']);
+  });
+});

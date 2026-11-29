@@ -122,5 +122,12 @@ export function mergePages(edited, mentionsByKey) {
   for (const p of edited) get(p).editedByPerson = true;
   for (const [key, pages] of Object.entries(mentionsByKey)) for (const p of pages) get(p).mentions.push(key);
   for (const p of byId.values()) p.mentions.sort();
-  return [...byId.values()];
+  // Handoff pages we published earlier mention every key; they aren't
+  // source material, so leave them out.
+  return [...byId.values()].filter((p) => !isHandoffPage(p));
+}
+
+/** Pages this app publishes are titled "Handoff: <name> (<date>)". */
+export function isHandoffPage(page) {
+  return /^Handoff: .+ \(\d{4}-\d{2}-\d{2}\)/.test(page?.title ?? '');
 }
