@@ -35,7 +35,8 @@ modules:
         5. What was finished recently, then related Confluence pages as links,
         each with the issue keys it mentions.
 
-        6. Goals and projects they own (goalsAndProjects), if any: these need
+        6. Goals and projects they own (goalsAndProjects), if any, then "and
+        N more" from goalsAndProjectsMore when it's above 0: these need
         someone to drive them while they're away.
 
         7. Who to ask, and what each person knows about.

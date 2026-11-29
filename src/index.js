@@ -4,7 +4,7 @@
  * Rovo actions and MCP tools receive (payload, context): `payload` holds the
  * action's inputs plus a `context` object describing where the user is.
  */
-import { buildHandoffPack as buildPack, isStale, normalizeAway, renderStorage, summarize } from './pack.js';
+import { buildHandoffPack as buildPack, isStale, normalizeAway, renderStorage, summarize, todayIn } from './pack.js';
 import { getRelevantPages, publishPage } from './confluence.js';
 import { getGoalsAndProjects } from './graph.js';
 import { ISSUE_LIMIT, findPerson, getBaseUrl, getIssuesFor, getMyself, getPersonById, withBlockerOwners } from './jira.js';
@@ -13,6 +13,8 @@ const DEFAULT_DAYS = 30;
 const MAX_DAYS = 180;
 /** How many stale items to show in chat. */
 const STALE_SHOWN = 5;
+/** How many goals/projects to show in chat and on the Jira page (the published page lists all). */
+const GOALS_SHOWN = 10;
 /** Open issues to look up related Confluence pages for (one search each). */
 const MAX_PAGE_LOOKUPS = 10;
 
@@ -54,7 +56,8 @@ export function packForAgent(pack) {
     probablyStaleMore: Math.max(0, pack.stale.length - STALE_SHOWN),
     finishedRecently: pack.recentlyDone.map((i) => ({ key: i.key, summary: i.summary, url: i.url })),
     relatedPages: pack.docs.map((p) => ({ title: p.title, url: p.url, space: p.space, mentions: p.mentions ?? [], editedByThem: Boolean(p.editedByPerson) })),
-    goalsAndProjects: pack.goals,
+    goalsAndProjects: pack.goals.slice(0, GOALS_SHOWN),
+    goalsAndProjectsMore: Math.max(0, pack.goals.length - GOALS_SHOWN),
     whoToAsk: pack.contacts.map((c) => ({ name: c.person.displayName, knowsAbout: c.items })),
   };
 }
@@ -99,7 +102,9 @@ async function makePackUnsafe(payload) {
   const baseUrl = await getBaseUrl();
   const now = new Date();
   const timeZone = me?.timeZone ?? undefined;
-  const away = normalizeAway({ from: payload?.awayFrom, until: payload?.awayUntil });
+  let away = normalizeAway({ from: payload?.awayFrom, until: payload?.awayUntil });
+  const pastAway = away && away.until < todayIn(now, timeZone) ? away : null;
+  if (pastAway) away = null; // a leave that already ended can't fall due "while they're away"
   const { issues: raw, truncated } = await getIssuesFor(person.accountId, days, baseUrl);
   const issues = await withBlockerOwners(raw);
   // Look for pages about the person's live work (not the stale backlog).
@@ -116,7 +121,8 @@ async function makePackUnsafe(payload) {
   if (person.deactivated) notes.push(`${person.displayName}'s account is deactivated, so nobody is watching this work.`);
   if (truncated) notes.push(`Showing the ${ISSUE_LIMIT} most recently updated issues; there are more.`);
   if (unavailable) notes.push(unavailable);
-  if (!away && (String(payload?.awayFrom ?? '').trim() || String(payload?.awayUntil ?? '').trim())) {
+  if (pastAway) notes.push(`The away dates (${pastAway.from} to ${pastAway.until}) are in the past, so they were ignored.`);
+  else if (!away && (String(payload?.awayFrom ?? '').trim() || String(payload?.awayUntil ?? '').trim())) {
     notes.push(`The away dates ("${payload?.awayFrom ?? ''}" to "${payload?.awayUntil ?? ''}") couldn't be read; use YYYY-MM-DD.`);
   }
   if (graph.unavailable) notes.push(graph.unavailable);

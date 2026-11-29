@@ -38,6 +38,10 @@
 **Do:** Jira → Apps → Handoff. Pick Emma Paris, set **Away from** and **Last day away**, click **Build handoff pack**, and scroll once over the colored labels.
 **Caption:** "Prefer a screen to a chat? The same pack lives in Jira."
 
+## Scene 4b: Goals and projects (about 10 s)
+**Do:** Still on the Jira page, clear the person (so it's you) and the dates, click **Build handoff pack**, and scroll to **Goals and projects**.
+**Caption:** "It also pulls in the goals and projects someone owns, from Teamwork Graph, because those need a driver while they're away too."
+
 ## Scene 5 (optional, about 20 s): The same tools for any AI agent (1:55–2:15)
 **Do:** Show Handoff's MCP tools being used outside the Handoff agent: a custom agent in Rovo Studio with the Handoff tools added, or an external MCP client. *(Claude sets this up with you beforehand if you include it.)*
 **Caption:** "The same two tools are exposed over MCP, so any AI agent can build or publish a handoff."
@@ -45,4 +49,4 @@
 ## Scene 6: Close (2:15–2:30)
 **Show:** The published Confluence page, top section.
 **Caption:** "Handoff doesn't reassign work or guess a successor. It tells the person covering what matters, why, and who to ask. Built on Forge with Rovo, MCP and Teamwork Graph. Stores nothing."
-*(Say "Teamwork Graph" only if the recorded pack shows a goal or project; otherwise end at "Built on Forge with Rovo and MCP. Stores nothing.")*
+*(Scene 4b shows the Teamwork Graph goals, so the closing line can name it.)*

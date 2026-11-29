@@ -181,6 +181,7 @@ const App = () => {
               <Stack space="space.100">
                 <Heading as="h3">Goals and projects</Heading>
                 <List type="unordered">{pack.goalsAndProjects.map((g) => <ListItem key={g.url ?? g.name}><Inline space="space.050">{g.url ? <Link href={g.url} openNewTab>{g.name}</Link> : <Text>{g.name}</Text>}<Lozenge appearance={g.owns ? 'inprogress' : 'default'}>{g.owns ? `${g.kind}, owner` : g.kind}</Lozenge></Inline></ListItem>)}</List>
+                {pack.goalsAndProjectsMore > 0 && <Text>and {pack.goalsAndProjectsMore} more (all listed on the published page)</Text>}
               </Stack>
             )}
             <Stack space="space.100">
