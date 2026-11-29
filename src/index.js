@@ -116,6 +116,9 @@ async function makePackUnsafe(payload) {
   if (person.deactivated) notes.push(`${person.displayName}'s account is deactivated, so nobody is watching this work.`);
   if (truncated) notes.push(`Showing the ${ISSUE_LIMIT} most recently updated issues; there are more.`);
   if (unavailable) notes.push(unavailable);
+  if (!away && (String(payload?.awayFrom ?? '').trim() || String(payload?.awayUntil ?? '').trim())) {
+    notes.push(`The away dates ("${payload?.awayFrom ?? ''}" to "${payload?.awayUntil ?? ''}") couldn't be read; use YYYY-MM-DD.`);
+  }
   if (graph.unavailable) notes.push(graph.unavailable);
 
   const pack = buildPack({ person, issues, pages, now, sinceDays: days, askerId: me?.accountId, away, timeZone, notes, goals: graph.items });

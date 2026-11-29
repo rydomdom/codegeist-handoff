@@ -35,7 +35,7 @@
 **Caption:** "One step turns it into a Confluence page the whole team can use."
 
 ## Scene 4: The Jira page (1:35–1:55)
-**Do:** Jira → Apps → Handoff. Pick Emma Paris, set the away dates, click **Build handoff pack**, and scroll once over the colored labels.
+**Do:** Jira → Apps → Handoff. Pick Emma Paris, set **Away from** and **Last day away**, click **Build handoff pack**, and scroll once over the colored labels.
 **Caption:** "Prefer a screen to a chat? The same pack lives in Jira."
 
 ## Scene 5 (optional, about 20 s): The same tools for any AI agent (1:55–2:15)
@@ -45,3 +45,4 @@
 ## Scene 6: Close (2:15–2:30)
 **Show:** The published Confluence page, top section.
 **Caption:** "Handoff doesn't reassign work or guess a successor. It tells the person covering what matters, why, and who to ask. Built on Forge with Rovo, MCP and Teamwork Graph. Stores nothing."
+*(Say "Teamwork Graph" only if the recorded pack shows a goal or project; otherwise end at "Built on Forge with Rovo and MCP. Stores nothing.")*

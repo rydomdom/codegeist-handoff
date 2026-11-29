@@ -76,7 +76,11 @@ export function daysUntil(dateStr, now, timeZone) {
 }
 
 /** A YYYY-MM-DD string, or null. */
-export const validDate = (s) => (typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s.trim()) && dayNumber(s.trim()) !== null ? s.trim() : null);
+export const validDate = (s) => {
+  // Accept "2026-12-15" and also a full ISO time like "2026-12-15T00:00:00.000Z".
+  const m = typeof s === 'string' ? s.trim().match(/^(\d{4}-\d{2}-\d{2})(?:$|T)/) : null;
+  return m && dayNumber(m[1]) !== null ? m[1] : null;
+};
 
 const shortDate = (ymd) =>
   new Date(`${ymd}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
@@ -266,7 +270,7 @@ export function buildHandoffPack({ person, issues, pages, now = new Date(), sinc
 /** One-paragraph summary the agent can say out loud before the details. */
 export function summarize(pack) {
   const { counts, person } = pack;
-  if (counts.open === 0 && counts.recentlyDone === 0 && counts.docs === 0) {
+  if (counts.open === 0 && counts.recentlyDone === 0 && counts.docs === 0 && !(pack.goals ?? []).length && !(pack.notes ?? []).length) {
     return `${person.displayName} has no open Jira work, nothing finished in the last ${pack.sinceDays} days, and no recent Confluence pages. There is nothing to hand off.`;
   }
   const parts = [`${person.displayName} has ${counts.open} open item${counts.open === 1 ? '' : 's'}`];
@@ -281,8 +285,8 @@ export function summarize(pack) {
   const away = pack.away
     ? ` Away ${shortDate(pack.away.from)}${pack.away.until !== pack.away.from ? ` to ${shortDate(pack.away.until)}` : ''}: ${counts.dueWhileAway} item${counts.dueWhileAway === 1 ? '' : 's'} fall${counts.dueWhileAway === 1 ? 's' : ''} due while they're out.`
     : '';
-  const notes = pack.notes?.length ? ` Note: ${pack.notes.join(' ')}` : '';
-  return `${parts.join(', ')}.${away}${lead}${notes}`;
+  // Notes are shown separately (agent payload, page banner, published page), not repeated here.
+  return `${parts.join(', ')}.${away}${lead}`;
 }
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

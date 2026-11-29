@@ -235,7 +235,20 @@ describe('calendar days in the reader time zone', () => {
 describe('incomplete data', () => {
   it('says when part of the data could not be read', () => {
     const pack = buildHandoffPack({ person: ana, issues: [issue({})], pages: [], now: NOW, notes: ['Related pages could not be read.'] });
-    expect(summarize(pack)).toMatch(/Note: Related pages could not be read\.$/);
+    expect(summarize(pack)).not.toContain('Note:'); // said once, in notes, not in the summary
+    expect(pack.notes).toEqual(['Related pages could not be read.']);
     expect(renderStorage(pack)).toContain('<strong>Incomplete data:</strong>');
+  });
+});
+
+describe('second review fixes', () => {
+  it('accepts a full ISO timestamp as an away date', async () => {
+    const { normalizeAway } = await import('../src/pack.js');
+    expect(normalizeAway({ from: '2026-12-15T00:00:00.000Z', until: '2026-12-20' })).toEqual({ from: '2026-12-15', until: '2026-12-20' });
+  });
+  it('does not say "nothing to hand off" when they own goals', () => {
+    const pack = buildHandoffPack({ person: ana, issues: [], pages: [], now: NOW, goals: [{ kind: 'goal', name: 'Grow signups', owns: true }] });
+    expect(summarize(pack)).not.toMatch(/nothing to hand off/);
+    expect(summarize(pack)).toContain('owns 1 active goal or project');
   });
 });

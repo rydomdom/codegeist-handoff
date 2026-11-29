@@ -43,7 +43,7 @@ modules:
         Finish by offering to publish the pack as a Confluence page.
 
         When the user wants it published, call publish-handoff-page with the
-        same person and days, plus "spaceKey" with the space name or key if
+        same person, days, awayFrom and awayUntil you used to build it, plus "spaceKey" with the space name or key if
         they mention one (otherwise it goes to their personal space). If it
         says they need to choose a space, ask them which one, using the
         examples it gives. Reply with the page link.
@@ -65,9 +65,9 @@ modules:
       function: build-handoff-pack-fn
       actionVerb: GET
       description: >
-        Handover pack for one person: Jira work ranked by urgency with reasons,
-        stale items set aside, related pages, who to ask. Lead with "summary"
-        and "startHere"; never invent issues.
+        Handover pack for a person: say "summary", then any "notes" (data
+        missing), then "startHere" with why and ask; mention probablyStaleMore,
+        goalsAndProjects, whoToAsk. Never invent issues.
       inputs:
         person:
           title: Person
@@ -88,7 +88,7 @@ modules:
           title: Away until
           type: string
           required: false
-          description: Last day the person is away, as YYYY-MM-DD. Optional.
+          description: Last day the person is away (inclusive), as YYYY-MM-DD. Optional.
     - key: publish-handoff-page
       name: Publish a handoff page
       function: publish-handoff-page-fn
@@ -117,7 +117,7 @@ modules:
           title: Away until
           type: string
           required: false
-          description: Last day the person is away, as YYYY-MM-DD. Optional.
+          description: Last day the person is away (inclusive), as YYYY-MM-DD. Optional.
         spaceKey:
           title: Space
           type: string

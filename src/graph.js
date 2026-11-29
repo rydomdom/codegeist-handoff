@@ -45,7 +45,10 @@ export async function getGoalsAndProjects(accountId) {
     } catch (err) {
       if (!/not implemented|roles/i.test(err.message)) throw err;
       console.warn(`Teamwork Graph roles filter refused (${err.message}); retrying without it, owned items only`);
-      const all = normalizeGoalsAndProjects(await run(GOALS_AND_PROJECTS_QUERY_NO_ROLES, userId), accountId);
+      const data = await run(GOALS_AND_PROJECTS_QUERY_NO_ROLES, userId);
+      const all = normalizeGoalsAndProjects(data, accountId);
+      const ownerForm = String(data?.atlassianUserGoalsAndProjects?.edges?.[0]?.node?.owner?.id ?? 'none').replace(/[^/:]+$/, '<id>');
+      console.log(`Teamwork Graph: ${all.length} live goals/projects, ${all.filter((g) => g.owns).length} owned; owner id form ${ownerForm}`);
       return { items: all.filter((g) => g.owns), unavailable: null };
     }
   } catch (err) {

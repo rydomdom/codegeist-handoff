@@ -102,7 +102,9 @@ async function ownersOf(keys, depth) {
     }
     return owners;
   } catch (err) {
-    if (keys.length === 1 || depth >= 7) {
+    // Only a 400 means one unreadable key spoiled the query; anything else
+    // (rate limit, outage) would just multiply into a storm of calls.
+    if (!/\(400\)/.test(err.message) || keys.length === 1 || depth >= 7) {
       console.warn(`Skipping blocker owners for ${keys.join(',')}: ${err.message}`);
       return {};
     }

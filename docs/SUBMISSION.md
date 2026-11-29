@@ -1,6 +1,6 @@
 # Devpost submission (paste field by field)
 
-Items in [brackets] are filled in once the video exists.
+Items in [brackets] are filled in once the video exists. Every number below (34, 26, 3 or 4) is re-checked against the live pack on recording day before pasting.
 
 ## Project name
 Handoff
@@ -33,7 +33,7 @@ Every team has lived this: someone goes on leave, moves teams or leaves, and the
 - **Probably stale:** open tickets untouched for 60+ days are listed to confirm or close. A due date more than a month gone reads "needs a new date" and doesn't pull a ticket to the top.
 - **All open work** in a table with who to ask; **finished recently**, so nobody redoes it.
 - **Related pages:** Confluence plans, runbooks and specs that mention the person's live tickets, however old.
-- **Goals and projects** they own or contribute to, from Teamwork Graph: the things that need a driver while they're away.
+- **Goals and projects** they own (and contribute to, where the site supports Teamwork Graph's role filter): the things that need a driver while they're away.
 - **Who to ask:** the owner of blocking work first, then reporters and commenters. Never the asker, never a bot.
 - **Honest when incomplete:** if Confluence can't be read, the backlog is larger than it reads, or the person's account is deactivated, the pack says so instead of looking clean.
 - **Publish** the pack as a Confluence page in any space, in one step.
@@ -43,7 +43,7 @@ It works three ways: the **Handoff Rovo agent** in chat, a **Handoff page in Jir
 ### How we built it
 A Forge app (Node.js 24) with a `rovo:agent`, two `action` modules (build, publish), a `rovo:mcp` module exposing both as tools, and a `jira:globalPage` in UI Kit. Jira is required, Confluence optional.
 
-Every request runs as the person asking (`asUser()`), so the pack only contains what they're allowed to see. Jira: enhanced JQL search, plus a lookup of who owns each open blocker (split and retried if one blocker is in a private project). Confluence: CQL searches for pages mentioning each live issue key and pages the person edited; publishing uses the v2 pages API. Teamwork Graph: the curated `atlassianUserGoalsAndProjects` query, fail-open. Due dates are compared as calendar days in the asker's Jira time zone. Ranking and wording are pure functions with 47 automated tests, including a real, anonymized Jira response. Nothing is stored and nothing leaves Atlassian; the production release is eligible for the Runs on Atlassian program.
+Every request runs as the person asking (`asUser()`), so the pack only contains what they're allowed to see. Jira: enhanced JQL search, plus a lookup of who owns each open blocker (split and retried if one blocker is in a private project). Confluence: CQL searches for pages mentioning each live issue key and pages the person edited; publishing uses the v2 pages API. Teamwork Graph: the curated `atlassianUserGoalsAndProjects` query, fail-open. Due dates are compared as calendar days in the asker's Jira time zone. Ranking and wording are pure functions with 49 automated tests, including a real, anonymized Jira response. Nothing is stored and nothing leaves Atlassian; the production release is eligible for the Runs on Atlassian program.
 
 ### Challenges we ran into
 - **Real data is messy.** On the demo site the "most urgent" item was 549 days overdue and still marked Highest and in progress. Ranking by priority and due date put the graveyard on top, so a long-past due date now earns no priority points and reads "needs a new date".
@@ -76,11 +76,11 @@ Handoff is a Forge app (manifest with `rovo:agent`, `action`, `rovo:mcp` and `ji
 3. **Jira page:** Apps → **Handoff**. Pick a person, optionally set away dates, click **Build handoff pack**, then enter a space name and click **Publish page**.
 4. **MCP:** the tools `build-handoff-pack` and `publish-handoff-page` appear under the Handoff MCP server in Rovo Studio.
 
-What to expect: on a fresh site where the person has no assigned issues, the pack correctly says there is nothing to hand off. To see the full pack from the video, pick someone with assigned issues that have due dates, priorities and an "is blocked by" link, or run `scripts/seed-demo.py` from the repo with an API token: it creates the website-relaunch story in any project. Teamwork Graph is in Preview; if it returns nothing on your site, the goals section is simply omitted and the rest of the pack is unchanged.
+What to expect: on a fresh site where the person has no assigned issues, the pack correctly says there is nothing to hand off. For a fuller pack, pick someone with assigned issues that have due dates, priorities and an "is blocked by" link, or run `scripts/seed-demo.py` from the repo with an API token: it creates the website-relaunch story (overdue, blocked, due-while-away and finished work, plus two Confluence pages) in any project. The "probably stale" list only appears for tickets that have genuinely been untouched for 60+ days, which a script can't fake; the video's stale tickets are real old tickets on Atlassian's Codegeist demo site. Teamwork Graph is in Preview; if it returns nothing on your site, the goals section is simply omitted and the rest of the pack is unchanged.
 
 ## Bonus write-ups
 **Best Agents (Rovo):** a `rovo:agent` with two actions. It builds the pack, presents it in a fixed, scannable order with keys as links, converts "out next week" into away dates, surfaces any incomplete-data notes, asks which person when a name is ambiguous, and offers to publish. Publishing is a CREATE action, so Rovo asks for confirmation before anything is written.
 
-**Best app with Atlassian MCP:** both actions are exposed through `rovo:mcp` with app-level Rovo metadata, so any MCP-compatible AI client can build or publish a handoff pack with the same per-user permissions as the agent. The action descriptions carry the output contract for clients that never see the agent prompt, and `skills/handoff/SKILL.md` tells third-party agents how to present the result.
+**Best app with Atlassian MCP:** both actions are exposed through `rovo:mcp` with app-level Rovo metadata, so any MCP-compatible AI client can build or publish a handoff pack with the same per-user permissions as the agent. The build action's description carries the output contract (summary, notes, startHere, probablyStaleMore, goalsAndProjects, whoToAsk) for clients that never see the agent prompt, and `skills/handoff/SKILL.md` tells third-party agents how to present the result.
 
-**Best Teamwork Graph integration:** the pack consumes the Teamwork Graph API (`atlassianUserGoalsAndProjects`, as the asking user) to list the goals and projects the person owns or contributes to, the work beyond tickets that needs a driver while they're away. It's fail-open, so Preview hiccups never break a pack.
+**Best Teamwork Graph integration:** the pack consumes the Teamwork Graph API (the curated `atlassianUserGoalsAndProjects` query, as the asking user) to list the goals and projects the person owns, the work beyond tickets that needs a driver while they're away. It asks for owned and contributed items; where a site doesn't yet support the role filter ("not implemented" in Preview), it retries unfiltered and keeps owned items. It's fail-open, so Preview hiccups never break a pack.

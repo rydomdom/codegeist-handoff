@@ -103,7 +103,7 @@ const App = () => {
           <DatePicker id="away-from" value={awayFrom} onChange={(v) => setAwayFrom(v ?? '')} />
         </Box>
         <Box xcss={{ width: '170px' }}>
-          <Label labelFor="away-until">Back after</Label>
+          <Label labelFor="away-until">Last day away</Label>
           <DatePicker id="away-until" value={awayUntil} onChange={(v) => setAwayUntil(v ?? '')} />
         </Box>
         <Button appearance="primary" onClick={build} isDisabled={loading}>Build handoff pack</Button>
