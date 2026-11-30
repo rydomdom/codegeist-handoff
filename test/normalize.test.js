@@ -199,3 +199,22 @@ describe('account id check', async () => {
     expect(() => assertAccountId(undefined)).toThrow();
   });
 });
+
+describe('blocker-owner budget', async () => {
+  it('stops after the budget and reports it, without throwing', async () => {
+    const { vi } = await import('vitest');
+    vi.resetModules();
+    let calls = 0;
+    vi.doMock('@forge/api', () => ({
+      default: { asUser: () => ({ requestJira: async () => { calls += 1; return { ok: false, status: 400, text: async () => 'bad key' }; } }) },
+      route: (s, ...v) => s.reduce((a, x, i) => a + x + (v[i] ?? ''), ''),
+    }));
+    const { withBlockerOwners } = await import('../src/jira.js');
+    const issues = Array.from({ length: 60 }, (_, i) => ({ key: `A-${i}`, blockedBy: [{ key: `B-${i}`, statusCategory: 'new' }] }));
+    const r = await withBlockerOwners(issues);
+    expect(calls).toBeLessThanOrEqual(12);
+    expect(r.ownersIncomplete).toBe(true);
+    expect(r.issues).toHaveLength(60);
+    vi.doUnmock('@forge/api');
+  });
+});

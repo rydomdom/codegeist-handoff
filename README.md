@@ -11,7 +11,7 @@ When someone steps away, their work doesn't. Today the handover is a rushed doc 
 - **Related pages:** Confluence plans, runbooks and specs that mention the person's live tickets, however old.
 - **Who to ask:** owners of blocking work first, then reporters and commenters. Never "ask yourself".
 - **Away dates (optional):** anything due while they're out joins Start here.
-- **Goals and projects** they own or contribute to, from Teamwork Graph.
+- **Goals and projects** they own (and contribute to, where the site supports Teamwork Graph's role filter).
 - **Honest when incomplete:** says when Confluence couldn't be read, the backlog is larger than it read, or the account is deactivated.
 - **Publish to Confluence** as a page in any space, in one step.
 
@@ -30,7 +30,7 @@ Handoff doesn't reassign work or guess a successor. It separates the live work f
 - Built on **Atlassian Forge** (Node.js 24 runtime, UI Kit).
 - Modules: `rovo:agent`, two `action`s, `rovo:mcp`, `jira:globalPage`.
 - Every request runs **as the person asking** (`asUser()`), so a pack only ever contains issues and pages that person is allowed to see.
-- Jira: enhanced JQL search for the person's open work plus work moved to Done in the window (status-category change date, so team-managed projects without resolutions work too), and one extra search to find who owns each open blocker.
+- Jira: enhanced JQL search for the person's open work plus work moved to Done in the window (status-category change date, so team-managed projects without resolutions work too), and a lookup of who owns each open blocker (split and retried, within a small budget, if one blocker is in a project the viewer can't see).
 - Teamwork Graph: the curated `atlassianUserGoalsAndProjects` query, fail-open.
 - Confluence: CQL search for pages the person edited in the window and pages that mention each live issue key; publishing uses the v2 pages API.
 - The ranking is pure, tested logic in [`src/pack.js`](src/pack.js). No data is stored and nothing leaves Atlassian.
@@ -41,7 +41,7 @@ Scopes: `read:jira-work`, `read:jira-user`, `search:confluence`, `read:confluenc
 
 ```bash
 npm install
-npm test                 # 50 tests, including a real (anonymized) Jira response
+npm test                 # 51 tests, including a real (anonymized) Jira response
 forge deploy -e development
 forge install --site <your-site>.atlassian.net --product jira -e development
 ```

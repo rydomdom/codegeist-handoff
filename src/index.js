@@ -107,7 +107,7 @@ async function makePackUnsafe(payload) {
   const pastAway = away && away.until < todayIn(now, timeZone) ? away : null;
   if (pastAway) away = null; // a leave that already ended can't fall due "while they're away"
   const { issues: raw, truncated } = await getIssuesFor(person.accountId, days, baseUrl);
-  const issues = await withBlockerOwners(raw);
+  const { issues, ownersIncomplete } = await withBlockerOwners(raw);
   // Look for pages about the person's live work (not the stale backlog).
   const liveKeys = issues
     .filter((i) => i.statusCategory !== 'done' && i.assignee?.accountId === person.accountId && !isStale(i, now, timeZone))
@@ -122,6 +122,7 @@ async function makePackUnsafe(payload) {
   if (person.deactivated) notes.push(`${person.displayName}'s account is deactivated, so nobody is watching this work.`);
   if (truncated) notes.push(`Showing the ${ISSUE_LIMIT} most recently updated issues; there are more.`);
   if (unavailable) notes.push(unavailable);
+  if (ownersIncomplete) notes.push("Some blockers are in projects you can't see, so not every blocker's owner is named.");
   if (pastAway) notes.push(`The away dates (${pastAway.from} to ${pastAway.until}) are in the past, so they were ignored.`);
   else if (!away && (String(payload?.awayFrom ?? '').trim() || String(payload?.awayUntil ?? '').trim())) {
     notes.push(`The away dates ("${payload?.awayFrom ?? ''}" to "${payload?.awayUntil ?? ''}") couldn't be read; use YYYY-MM-DD.`);

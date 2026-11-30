@@ -29,6 +29,8 @@ export const GOALS_AND_PROJECTS_QUERY = query(true);
 /** Without the roles filter: some sites answer "not implemented" for it. */
 export const GOALS_AND_PROJECTS_QUERY_NO_ROLES = query(false);
 
+const TRUNCATED_NOTE = 'There are more goals and projects than Handoff reads (100), so some may be missing.';
+
 /** Curated queries return at most 25 rows a page; read a few pages at most. */
 const MAX_PAGES = 4;
 
@@ -40,16 +42,18 @@ const MAX_PAGES = 4;
 async function run(q, userId) {
   const edges = [];
   let after = null;
+  let more = false;
   for (let page = 0; page < MAX_PAGES; page += 1) {
     const res = await api.asUser().requestTeamworkGraph(q, { userId, after }, 'handoff_goalsAndProjects');
     const body = await res.json();
     if (!res.ok || body.errors?.length) throw new Error(body.errors?.[0]?.message ?? `HTTP ${res.status}`);
     const conn = body.data?.atlassianUserGoalsAndProjects;
     edges.push(...(conn?.edges ?? []));
-    if (!conn?.pageInfo?.hasNextPage || !conn.pageInfo.endCursor) break;
+    more = Boolean(conn?.pageInfo?.hasNextPage && conn.pageInfo.endCursor);
+    if (!more) break;
     after = conn.pageInfo.endCursor;
   }
-  return { atlassianUserGoalsAndProjects: { edges } };
+  return { atlassianUserGoalsAndProjects: { edges }, truncated: more };
 }
 
 /** { items, unavailable } where items are normalized goals/projects. */
@@ -57,7 +61,8 @@ export async function getGoalsAndProjects(accountId) {
   const userId = `ari:cloud:identity::user/${accountId}`;
   try {
     try {
-      return { items: normalizeGoalsAndProjects(await run(GOALS_AND_PROJECTS_QUERY, userId), accountId), unavailable: null };
+      const data = await run(GOALS_AND_PROJECTS_QUERY, userId);
+      return { items: normalizeGoalsAndProjects(data, accountId), unavailable: data.truncated ? TRUNCATED_NOTE : null };
     } catch (err) {
       if (!/not implemented|roles/i.test(err.message)) throw err;
       console.warn(`Teamwork Graph roles filter refused (${err.message}); retrying without it, owned items only`);
@@ -65,7 +70,7 @@ export async function getGoalsAndProjects(accountId) {
       const all = normalizeGoalsAndProjects(data, accountId);
       const ownerForm = String(data?.atlassianUserGoalsAndProjects?.edges?.[0]?.node?.owner?.id ?? 'none').replace(/[^/:]+$/, '<id>');
       console.log(`Teamwork Graph: ${all.length} live goals/projects, ${all.filter((g) => g.owns).length} owned; owner id form ${ownerForm}`);
-      return { items: all.filter((g) => g.owns), unavailable: null };
+      return { items: all.filter((g) => g.owns), unavailable: data.truncated ? TRUNCATED_NOTE : null };
     }
   } catch (err) {
     console.warn(`Teamwork Graph goals/projects skipped: ${err.message}`);

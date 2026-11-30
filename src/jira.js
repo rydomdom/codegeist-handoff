@@ -86,16 +86,26 @@ export async function getIssuesFor(accountId, sinceDays, baseUrl, limit = ISSUE_
  */
 export async function withBlockerOwners(issues) {
   const keys = openBlockerKeys(issues).slice(0, 100);
-  if (keys.length === 0) return issues;
-  return attachBlockerOwners(issues, await ownersOf(keys, 0));
+  if (keys.length === 0) return { issues, ownersIncomplete: false };
+  const budget = { calls: MAX_OWNER_LOOKUPS, exhausted: false };
+  const owners = await ownersOf(keys, 0, budget);
+  return { issues: attachBlockerOwners(issues, owners), ownersIncomplete: budget.exhausted };
 }
+
+/** Most Jira calls spent finding blocker owners, so the page stays inside Forge's 25 s limit. */
+const MAX_OWNER_LOOKUPS = 12;
 
 /**
  * Assignees for a set of issue keys. One issue in a project the viewer can't
  * see makes JQL reject the whole query, so on failure split the keys and try
  * each half, down to single keys; the unreadable ones are simply skipped.
  */
-async function ownersOf(keys, depth) {
+async function ownersOf(keys, depth, budget) {
+  if (budget.calls <= 0) {
+    budget.exhausted = true;
+    return {};
+  }
+  budget.calls -= 1;
   try {
     const res = await api.asUser().requestJira(route`/rest/api/3/search/jql`, {
       method: 'POST',
@@ -117,7 +127,7 @@ async function ownersOf(keys, depth) {
       return {};
     }
     const mid = Math.ceil(keys.length / 2);
-    const [a, b] = await Promise.all([ownersOf(keys.slice(0, mid), depth + 1), ownersOf(keys.slice(mid), depth + 1)]);
+    const [a, b] = await Promise.all([ownersOf(keys.slice(0, mid), depth + 1, budget), ownersOf(keys.slice(mid), depth + 1, budget)]);
     return { ...a, ...b };
   }
 }

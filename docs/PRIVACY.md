@@ -15,7 +15,7 @@ When you ask for a handoff pack, the app reads, on your behalf and with your Atl
 It only sees what you are already allowed to see.
 
 ## What the app writes
-Only when you ask it to publish, it creates one Confluence page, in the space you choose, containing the handoff pack.
+Only when you ask it to publish, it creates one Confluence page, in the space you choose, containing the handoff pack. That page is an ordinary Confluence page: anyone who can read that space can read it, including summaries of issues they couldn't open in Jira themselves. Choose the space accordingly.
 
 ## What the app stores
 Nothing. The app has no database and keeps no copies of your data, account IDs or results. Each request is processed and then discarded.

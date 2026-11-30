@@ -39,7 +39,7 @@
 **Caption:** "Prefer a screen to a chat? The same pack lives in Jira."
 
 ## Scene 4b: Goals and projects (about 10 s)
-**Do:** Still on the Jira page, clear the person (so it's you) and the dates, click **Build handoff pack**, and scroll to **Goals and projects**.
+**Do:** Reload the Handoff page (so the person is empty, meaning you, and the dates are clear), click **Build handoff pack**, and scroll to **Goals and projects**. *(Reload rather than clearing the picker; it's the reliable way to get back to 'yourself'.)*
 **Caption:** "It also pulls in the goals and projects someone owns, from Teamwork Graph, because those need a driver while they're away too."
 
 ## Scene 5 (optional, about 20 s): The same tools for any AI agent (1:55–2:15)

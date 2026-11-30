@@ -43,7 +43,7 @@ It works three ways: the **Handoff Rovo agent** in chat, a **Handoff page in Jir
 ### How we built it
 A Forge app (Node.js 24) with a `rovo:agent`, two `action` modules (build, publish), a `rovo:mcp` module exposing both as tools, and a `jira:globalPage` in UI Kit. Jira is required, Confluence optional.
 
-Every request runs as the person asking (`asUser()`), so the pack only contains what they're allowed to see. Jira: enhanced JQL search, plus a lookup of who owns each open blocker (split and retried if one blocker is in a private project). Confluence: CQL searches for pages mentioning each live issue key and pages the person edited; publishing uses the v2 pages API. Teamwork Graph: the curated `atlassianUserGoalsAndProjects` query, fail-open. Due dates are compared as calendar days in the asker's Jira time zone. Ranking and wording are pure functions with 50 automated tests, including a real, anonymized Jira response. Nothing is stored and nothing leaves Atlassian; the production release is eligible for the Runs on Atlassian program.
+Every request runs as the person asking (`asUser()`), so the pack only contains what they're allowed to see. Jira: enhanced JQL search, plus a lookup of who owns each open blocker (split and retried if one blocker is in a private project). Confluence: CQL searches for pages mentioning each live issue key and pages the person edited; publishing uses the v2 pages API. Teamwork Graph: the curated `atlassianUserGoalsAndProjects` query, fail-open. Due dates are compared as calendar days in the asker's Jira time zone. Ranking and wording are pure functions with 51 automated tests, including a real, anonymized Jira response. Nothing is stored and nothing leaves Atlassian; the production release is eligible for the Runs on Atlassian program.
 
 ### Challenges we ran into
 - **Real data is messy.** On the demo site the "most urgent" item was 549 days overdue and still marked Highest and in progress. Ranking by priority and due date put the graveyard on top, so a long-past due date now earns no priority points and reads "needs a new date".
@@ -72,7 +72,7 @@ Handoff is a Forge app (manifest with `rovo:agent`, `action`, `rovo:mcp` and `ji
 
 ## Testing instructions for judges
 1. Open the installation link (under "Try it out") as a site admin and install Handoff on your test site. It installs in Jira and connects to Confluence on the same site. Approve the permissions (Jira, Confluence, Teamwork Graph read).
-2. **Rovo:** open Rovo chat, choose the **Handoff** agent and ask `Build a handoff pack for <a person on your site>` (or `Build my handoff pack`). Optionally add away dates: `...they're out Dec 15 to Dec 24`. Then `Publish it to the <space name> space` and click **Confirm**.
+2. **Rovo:** open Rovo chat, choose the **Handoff** agent and ask `Build a handoff pack for <a person on your site>` (or `Build my handoff pack`). Optionally add away dates: `...they're out next week`. Then `Publish it to the <space name> space` and click **Confirm**.
 3. **Jira page:** Apps → **Handoff**. Pick a person, optionally set away dates, click **Build handoff pack**, then enter a space name and click **Publish page**.
 4. **MCP:** the tools `build-handoff-pack` and `publish-handoff-page` appear under the Handoff MCP server in Rovo Studio.
 
