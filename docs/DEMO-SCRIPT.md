@@ -1,31 +1,31 @@
 # Demo video script (about 2:45; hard limit 5:00)
 
 ## Before you record
-1. **Claude refreshes the demo data that day** (moves the due dates so they're relative to the recording day, and checks every number in the captions against the live pack). Ask: "refresh the demo for recording".
-2. Mac: Chrome or Safari, browser zoom 110%, one theme (dark or light), other tabs closed.
+1. **Claude refreshes the demo data on the day you record** (moves the due dates relative to that day and checks every caption number against the live pack). Ask: "refresh the demo for recording". The values below are from the Dec 9 refresh; they stay correct for about two days.
+2. Mac: Chrome or Safari, browser zoom 110%, one theme, other tabs closed, notifications off (Focus mode).
 3. Open three tabs in this order:
    1. Rovo chat with the **Handoff** agent (click **New chat**)
    2. Jira → **Apps → Handoff**
    3. The **Marketing** space in Confluence
-4. Rehearse the clicks once, without recording.
+4. Rehearse the clicks once without recording. Move the mouse slowly and pause about 3 seconds on each thing a caption talks about.
 
-## Recording
-- Press **Cmd + Shift + 5**, choose **Record Selected Portion**, and draw a box around the browser window.
-- **Captions only (default):** record without sound, then add each caption below as a title in **iMovie** (free: drag the video in, then **Titles** → **Lower Third**, and type the caption). No music.
-- **Voice (optional, easy):** in the same Cmd + Shift + 5 bar, open **Options**, choose **MacBook Microphone**, and read the caption lines aloud while you click. Speak slowly. One take is fine; if you stumble, pause, then repeat the sentence and Claude can tell you where to trim. You can still add captions on top.
-- Upload to YouTube as **Public** (the rules require public), titled `Handoff – Codegeist 2026`.
+## Recording (no voice)
+- **Cmd + Shift + 5**, **Record Selected Portion** around the browser window, **Options → Microphone: None**.
+- Record the scenes below in one take (or one file per scene; that's fine too). Don't worry about captions.
+- Send the recording(s) to Claude (attach in the Claude app, or put them in Google Drive and share the name). Claude adds the captions below as burned-in text and sends back a finished MP4 to upload.
+- Upload to YouTube as **Public**, titled `Handoff – Codegeist 2026`. No music.
 
 ---
 
 ## Scene 1: The problem (0:00–0:20)
 **Show:** Jira, Emma Paris's assigned work (open her profile or search `assignee = "Emma Paris"`). Scroll slowly through the long list.
-**Caption:** "Emma runs the website relaunch and is out next week. Jira says she has 34 open tickets. Most of them nobody will ever do. Which ones does her backup actually need?"
+**Caption:** "Emma runs the website relaunch and is out Dec 12 to 19. Jira says she has 34 open tickets. Most of them nobody will ever do. Which ones does her backup actually need?"
 
 ## Scene 2: Ask Rovo (0:20–1:10)
-**Do:** In Rovo with the Handoff agent, type `Build a handoff pack for Emma Paris, she's out Dec 15 to Dec 24` *(Claude updates these dates on recording day)*. Wait for the answer and scroll slowly.
+**Do:** In Rovo with the Handoff agent, type `Build a handoff pack for Emma Paris, she's out Dec 12 to Dec 19` *(dates from the Dec 9 refresh; Claude updates them on recording day)*. Wait for the answer and scroll slowly.
 **Captions, one per beat:**
 - "Handoff reads her Jira and Confluence as you, so it only shows what you're allowed to see."
-- Pause on **Start here**: "34 tickets become a short list, each with a reason: overdue, blocked, due while she's away."
+- Pause on **Start here**: "34 tickets become a short list of 4, each with a reason: overdue, blocked, due while she's away."
 - Pause on the blocked item: "Blocked? It names who can unblock it."
 - Pause on **Probably stale**: "26 tickets nobody has touched in months are set aside to confirm or close, not to do. Old due dates read 'needs a new date', not 'urgent'."
 - Pause on **Related pages**: "And the launch plan and redirect map that mention her tickets."
@@ -35,7 +35,7 @@
 **Caption:** "One step turns it into a Confluence page the whole team can use."
 
 ## Scene 4: The Jira page (1:35–1:55)
-**Do:** Jira → Apps → Handoff. Pick Emma Paris, set **Away from** and **Last day away**, click **Build handoff pack**, and scroll once over the colored labels.
+**Do:** Jira → Apps → Handoff. Pick Emma Paris, set **Away from** Dec 12 and **Last day away** Dec 19, click **Build handoff pack**, and scroll once over the colored labels.
 **Caption:** "Prefer a screen to a chat? The same pack lives in Jira."
 
 ## Scene 4b: Goals and projects (about 10 s)
