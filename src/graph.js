@@ -34,6 +34,23 @@ const TRUNCATED_NOTE = 'There are more goals and projects than Handoff reads (10
 /** Curated queries return at most 25 rows a page; read a few pages at most. */
 const MAX_PAGES = 4;
 
+const RETRY_DELAYS_MS = [800, 1600];
+const TRANSIENT = /temporarily unavailable|retry after|try again/i;
+
+/** One page, retried briefly when Teamwork Graph reports a transient failure. */
+async function requestPage(q, userId, after) {
+  for (let attempt = 0; ; attempt += 1) {
+    const res = await api.asUser().requestTeamworkGraph(q, { userId, after }, 'handoff_goalsAndProjects');
+    const body = await res.json().catch(() => ({}));
+    if (res.ok && !body.errors?.length) return body;
+    const message = body.errors?.[0]?.message ?? `HTTP ${res.status}`;
+    const transient = TRANSIENT.test(message) || res.status === 429 || res.status >= 500;
+    if (!transient || attempt >= RETRY_DELAYS_MS.length) throw new Error(message);
+    console.warn(`Teamwork Graph transient failure (${message}); retrying`);
+    await new Promise((resolve) => setTimeout(resolve, RETRY_DELAYS_MS[attempt]));
+  }
+}
+
 /**
  * Runs the query, following pages, and returns { atlassianUserGoalsAndProjects:
  * { edges } } with all edges read. Without the roles filter the results also
@@ -44,9 +61,7 @@ async function run(q, userId) {
   let after = null;
   let more = false;
   for (let page = 0; page < MAX_PAGES; page += 1) {
-    const res = await api.asUser().requestTeamworkGraph(q, { userId, after }, 'handoff_goalsAndProjects');
-    const body = await res.json();
-    if (!res.ok || body.errors?.length) throw new Error(body.errors?.[0]?.message ?? `HTTP ${res.status}`);
+    const body = await requestPage(q, userId, after);
     const conn = body.data?.atlassianUserGoalsAndProjects;
     edges.push(...(conn?.edges ?? []));
     more = Boolean(conn?.pageInfo?.hasNextPage && conn.pageInfo.endCursor);
