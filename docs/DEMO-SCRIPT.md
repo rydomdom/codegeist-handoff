@@ -4,7 +4,7 @@
 
 - **Time:** about 20 minutes total (5 to set up, 5 to practice, 5 to record).
 - **You need:** your Mac, signed in to Atlassian with the account that owns the demo site.
-- **Record on Dec 10 or Dec 11.** The demo data is set up for those days. If you record later, first tell Claude **"refresh the demo"** that morning, and Claude will update the dates in this guide.
+- **Record by Dec 13.** The demo data was refreshed on Dec 11 and works through Dec 13. If you record later, first tell Claude **"refresh the demo"** that morning, and Claude will update the dates in this guide.
 
 > **Pausing:** whenever this guide says **PAUSE**, stop moving the mouse and count slowly "one-thousand, two-thousand, three-thousand". The captions appear during those pauses, so the pauses matter more than speed.
 
@@ -51,7 +51,7 @@ Do steps 1 to 6 below once **without recording**, so nothing surprises you. That
   1. At the **top right** of Jira, click **Rovo** (the button with the colorful sparkle, sometimes labeled **Ask Rovo**). A chat panel opens.
   2. In that panel, open the **agent list** (click the agent name or **Agents** at the top of the chat) and choose **Handoff**. If a previous conversation shows, click **New chat** (the pencil or **+** icon).
   3. Click in the message box, type exactly this, then press **Return**:
-     `Build a handoff pack for Emma Paris, she's out Dec 12 to Dec 19`
+     `Build a handoff pack for Emma Paris, she's out Dec 14 to Dec 21`
   4. Wait for the full answer. It takes 10 to 30 seconds; just keep still while it writes.
   5. Scroll **slowly** through the answer, and **PAUSE** on each of these:
      - the **first paragraph** (the summary: "34 open items, 4 need attention first…")
@@ -75,8 +75,8 @@ Do steps 1 to 6 below once **without recording**, so nothing surprises you. That
 - **Do:**
   1. In the **left sidebar**, click **Apps**, then **Handoff**. (If you don't see Handoff, click **Apps** to expand it.)
   2. Click the **Person handing off** box, type `Emma`, and click **Emma Paris** in the list.
-  3. Click the **Away from** box. A calendar opens. Click **12** (December 2026).
-  4. Click the **Last day away** box and click **19**.
+  3. Click the **Away from** box. A calendar opens. Click **14** (December 2026).
+  4. Click the **Last day away** box and click **21**.
   5. Click the blue **Build handoff pack** button. Wait for it to load.
   6. Scroll **slowly** down over the colored labels and the table. **PAUSE** on **Start here**.
 
@@ -113,7 +113,8 @@ Do steps 1 to 6 below once **without recording**, so nothing surprises you. That
 
 | Step | Caption |
 |---|---|
-| 1 | Emma runs the website relaunch and is out Dec 12 to 19. Jira says she has 34 open tickets. Most of them nobody will ever do. Which ones does her backup actually need? |
+| 0 (title card, 3 s) | **Handoff**: a handover pack for anyone going on leave, built into Jira, Confluence and Rovo. |
+| 1 | Emma runs the website relaunch and is out Dec 14 to 21. Jira says she has 34 open tickets. Most of them nobody will ever do. Which ones does her backup actually need? |
 | 2 (start) | Handoff reads her Jira and Confluence as you, so it only shows what you're allowed to see. |
 | 2 Start here | 34 tickets become a short list of 4, each with a reason: overdue, blocked, due while she's away. |
 | 2 MC-71 | Blocked? It names who can unblock it. |
@@ -124,4 +125,4 @@ Do steps 1 to 6 below once **without recording**, so nothing surprises you. That
 | 5 | It also pulls in the goals and projects someone owns, from Teamwork Graph, because those need a driver while they're away too. |
 | 6 | Handoff doesn't reassign work or guess a successor. It tells the person covering what matters, why, and who to ask. Built on Forge with Rovo, MCP and Teamwork Graph. Stores nothing. |
 
-Numbers checked against the live demo site on Dec 9–10: 34 open, 4 in Start here, 26 probably stale, MC-71 blocked by MC-70 (Kevin Campbell), 2 related pages, 3 due while away.
+Numbers checked against the live demo site on Dec 11: 34 open, 4 in Start here, 26 probably stale, MC-71 blocked by MC-70 (Kevin Campbell), 2 related pages, 3 due while away.
