@@ -1,6 +1,6 @@
 # Devpost submission (paste field by field)
 
-Items in [brackets] are filled in once the video exists. Every number below (34, 26, 3 or 4) is re-checked against the live pack on recording day before pasting.
+Ready to paste. The numbers (34 open, 4 to start with, 26 stale) match the live pack and the video, recorded Dec 11, 2026.
 
 ## Project name
 Handoff
@@ -18,7 +18,7 @@ Apps for Business Teams
 
 ## About the project
 
-Emma runs a website relaunch and is out next week. Jira says she has 34 open tickets. Handoff shows her backup the 3 or 4 that actually need someone, each with the reason and who to ask, and sets aside the 26 nobody has touched in months to confirm or close.
+Emma runs a website relaunch and is out next week. Jira says she has 34 open tickets. Handoff shows her backup the 4 that actually need someone, each with the reason and who to ask, and sets aside the 26 nobody has touched in months to confirm or close.
 
 It's for the person going on leave, the colleague covering, and the manager who would otherwise write the handover doc on the last afternoon.
 
@@ -28,7 +28,7 @@ It's for the person going on leave, the colleague covering, and the manager who 
 Every team has lived this: someone goes on leave, moves teams or leaves, and their work goes quiet. The handover is a rushed document or nothing. Everything a successor needs is already in Jira and Confluence, just not in one place, in the right order, with the noise removed.
 
 ### What it does
-- **Start here:** the short list, ranked, each item with a plain reason: "overdue by 2 days", "due Dec 18, while they're away", "blocked by MC-70 (Kevin Campbell)", "High priority", "in progress".
+- **Start here:** the short list, ranked, each item with a plain reason: "overdue by 2 days", "due Dec 17, while they're away", "blocked by MC-70 (Kevin Campbell)", "High priority", "in progress".
 - **Away dates (optional):** anything due while the person is out joins Start here, and the summary counts it.
 - **Probably stale:** open tickets untouched for 60+ days are listed to confirm or close. A due date more than a month gone reads "needs a new date" and doesn't pull a ticket to the top.
 - **All open work** in a table with who to ask; **finished recently**, so nobody redoes it.
@@ -65,7 +65,7 @@ forge, rovo, mcp, teamwork-graph, javascript, node.js, react, ui-kit, jira, conf
 - Installation link: https://developer.atlassian.com/console/install/5ab79715-dafd-4aa3-ae89-68f9fbc419f6?signature=AYABePhSZhxUKEdGOW%2FdPJcZbGYAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBu9Te2Ufl2fx%2FqJW%2F01YZIAAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDOERQjuG5lCbGXaEQQIBEIA7u3RgEppUdG%2FSrJAnccfIrJh5CAovbhTfU%2Bnq88WCpmapUBJwdAEnyO4vPxbWJm5oIZrj%2FHy7d7ti4HUAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgFP94QQMWjRvHY4X4SuhNXPAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMQ3IdJoBBNaeMpQH1AgEQgDt6d50Jch3I%2FdXMGDZ1gC5MWOcnIYdXzS3kvhLzJlG099WHc1kWjZPTDG4OSWT%2FSVcLLj4FEjv6HN1PawAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEARh3q1vcOVN%2BBG8IihabT4AAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAz7YFNZcpPE1DXWQy0CARCAO5PXXWfgH1UTIeCaZ4%2FliE55%2FEto9LrMHoDqKph9ljnFR%2Brkb1t3jiMzFMHvtFw%2BgTm6Z%2Fpv7ZUnswLXAgAAAAAMAAAQAAAAAAAAAAAAAAAAALPQFQt9JoL9rbf7K%2Bkz%2BHj%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADIp3DXrt5SMFlZblsHpPiHCvzyWiS1OLGiE2YeFHkt8elShHtlvIe0x7InAD950xa5gWTKq1PHSYEyhX0eEfkZa%2Bdw%3D&product=jira&product=confluence
 
 ## Video
-[YouTube link]
+https://youtu.be/3JKVZ_Os8zs
 
 ## How the project meets the main technology requirement
 Handoff is a Forge app (manifest with `rovo:agent`, `action`, `rovo:mcp` and `jira:globalPage` modules) that integrates with Jira (required), Confluence (optional), Rovo and Teamwork Graph. All logic runs in Forge functions.
