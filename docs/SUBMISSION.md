@@ -11,10 +11,10 @@ The handover pack Jira already has the facts for: what to pick up first, what's 
 ## Category
 Apps for Business Teams
 
-## Bonus prizes (one can be won; entering several is allowed)
-- Best Agents - Rovo/Assignable agents
-- Best app with Atlassian MCP
-- Best apps with Teamwork Graph integration
+## Bonus prize
+Best Agents - Rovo/Assignable agents
+
+The form takes one bonus prize. Rovo is the main way in to Handoff, so this is the strongest fit; the MCP and Teamwork Graph work is described in the technology answer.
 
 ## About the project
 
@@ -70,7 +70,29 @@ Devpost limits these links to 255 characters and the install link is longer, so 
 https://youtu.be/3JKVZ_Os8zs
 
 ## How the project meets the main technology requirement
-Handoff is a Forge app (manifest with `rovo:agent`, `action`, `rovo:mcp` and `jira:globalPage` modules) that integrates with Jira (required), Confluence (optional), Rovo and Teamwork Graph. All logic runs in Forge functions.
+Handoff is built entirely on Forge. The manifest declares a rovo:agent, two actions (build-handoff-pack and publish-handoff-page), a rovo:mcp server and a jira:globalPage built with UI Kit. All logic runs in Forge functions. There is no outside backend, and nothing is stored.
+
+- Jira (required): reads the person's open, blocking and recently finished issues as the asking user, so the pack only shows what that user can see. It also hosts the Handoff page under Apps.
+- Confluence: finds pages that mention the person's live tickets, and publishes the finished pack as a page in the space you choose.
+- Rovo: the Handoff agent is the main way in. It builds the pack from a chat request, and Rovo asks for confirmation before the publish action writes anything.
+- Atlassian MCP: both actions are exposed through rovo:mcp, so any MCP client can build or publish a pack with the same per-user permissions as the agent.
+- Teamwork Graph: the atlassianUserGoalsAndProjects query adds the goals and projects the person owns, which need someone to drive them while they're away.
+
+## Project start date
+11/28/2026 (first commit). The project is new; it did not exist before October 27, 2026.
+
+## Why this category
+Handoffs are a business-team problem. Marketing, operations, finance and project teams all lose work when someone goes on leave, changes roles or leaves, and the handover is usually a rushed doc written on the last afternoon. Handoff turns what's already in Jira and Confluence into a handover pack for whoever is covering, with no setup, so any team on Jira can use it the day it's installed. The demo follows a marketing lead handing over a website relaunch.
+
+## Experience building with Forge
+What worked well: one manifest gave me a Rovo agent, an MCP server and a Jira page that share the same functions. Calling Jira and Confluence as the user meant permissions came for free, so the pack never shows anything the reader couldn't already see. Rovo's confirmation step for CREATE actions gave me a safe publish without building my own confirm screen, and UI Kit made the Jira page quick to build.
+
+What I struggled with: Teamwork Graph is in Preview. On some sites the role filter returns "not implemented", and calls occasionally fail, so I added a retry and made the goals section optional so a Preview hiccup never breaks a pack. Tuning the agent's prompt took a deploy each time, which slowed iteration. The signed install link is about 1,500 characters, too long for Devpost's 255-character link fields.
+
+What I'd improve: a faster way to test agent prompt changes without redeploying, sample Teamwork Graph data on developer sites, and shorter install links.
+
+## AI tools used
+Claude Code (Anthropic's Claude) was my main coding assistant. It helped write and test the Forge functions, the Rovo agent prompt, the demo seed script and the docs, and it edited the demo video. I used Cursor and Grok to review code. The video voiceover was generated with Kokoro, an open-source text-to-speech model. I reviewed and approved every change and deploy.
 
 ## Testing instructions for judges
 1. Open this installation link as a site admin: https://developer.atlassian.com/console/install/5ab79715-dafd-4aa3-ae89-68f9fbc419f6?signature=AYABePhSZhxUKEdGOW%2FdPJcZbGYAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBu9Te2Ufl2fx%2FqJW%2F01YZIAAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDOERQjuG5lCbGXaEQQIBEIA7u3RgEppUdG%2FSrJAnccfIrJh5CAovbhTfU%2Bnq88WCpmapUBJwdAEnyO4vPxbWJm5oIZrj%2FHy7d7ti4HUAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgFP94QQMWjRvHY4X4SuhNXPAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMQ3IdJoBBNaeMpQH1AgEQgDt6d50Jch3I%2FdXMGDZ1gC5MWOcnIYdXzS3kvhLzJlG099WHc1kWjZPTDG4OSWT%2FSVcLLj4FEjv6HN1PawAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEARh3q1vcOVN%2BBG8IihabT4AAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAz7YFNZcpPE1DXWQy0CARCAO5PXXWfgH1UTIeCaZ4%2FliE55%2FEto9LrMHoDqKph9ljnFR%2Brkb1t3jiMzFMHvtFw%2BgTm6Z%2Fpv7ZUnswLXAgAAAAAMAAAQAAAAAAAAAAAAAAAAALPQFQt9JoL9rbf7K%2Bkz%2BHj%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADIp3DXrt5SMFlZblsHpPiHCvzyWiS1OLGiE2YeFHkt8elShHtlvIe0x7InAD950xa5gWTKq1PHSYEyhX0eEfkZa%2Bdw%3D&product=jira&product=confluence
