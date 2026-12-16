@@ -98,8 +98,7 @@ What I'd improve: a faster way to test agent prompt changes without redeploying,
 Claude Code (Anthropic's Claude) was my main coding assistant. It helped write and test the Forge functions, the Rovo agent prompt, the demo seed script and the docs, and it edited the demo video. I used Cursor and Grok to review code. The video voiceover was generated with Kokoro, an open-source text-to-speech model. I reviewed and approved every change and deploy.
 
 ## Testing instructions for judges
-1. As a site admin, open the installation link in the field above. It is also on the README: https://github.com/rydomdom/codegeist-handoff#install
-   Install Handoff on your test site. It installs in Jira and connects to Confluence on the same site. Approve the permissions (Jira, Confluence, Teamwork Graph read).
+1. As a site admin, open https://github.com/rydomdom/codegeist-handoff#install and click "Install Handoff". (The direct Atlassian link is too long for Devpost's link fields.) Install Handoff on your test site. It installs in Jira and connects to Confluence on the same site. Approve the permissions (Jira, Confluence, Teamwork Graph read).
 2. **Rovo:** open Rovo chat, choose the **Handoff** agent and ask `Build a handoff pack for <a person on your site>` (or `Build my handoff pack`). Optionally add away dates: `...they're out next week`. Then `Publish it to the <space name> space` and click **Confirm**.
 3. **Jira page:** Apps → **Handoff**. Pick a person, optionally set away dates, click **Build handoff pack**, then enter a space name and click **Publish page**.
 4. **MCP:** the tools `build-handoff-pack` and `publish-handoff-page` appear under the Handoff MCP server in Rovo Studio.
